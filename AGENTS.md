@@ -2,7 +2,7 @@
 
 > **ESTADO DEL DOCUMENTO:** vivo y de actualización obligatoria.
 > **LEER AL INICIAR. ACTUALIZAR AL CERRAR CADA TURNO.**
-> Última actualización: 2026-11-02 · OpenCode (DeepSeek V4.1 Flash)
+> Última actualización: 2026-11-09 · OpenCode (Claude Haiku 5.5)
 
 **Mapa de lectura rápida**
 - Agente nuevo: §8.1 (estado) → §3 (qué se investiga) → §7.7 (próximos pasos).
@@ -174,9 +174,20 @@ Los diez artículos **no son el objeto**: son el estado del arte que enmarca el 
 | **NASA.** *Mars Pathfinder.* https://science.nasa.gov/mission/mars-pathfinder/ | Aterrizaje 4/7/1997; Sojourner 6/7/1997; distinción lander/rover | Datos de misión | Web oficial |
 | **NSSDC.** *Mars Pathfinder Project Information.* https://nssdc.gsfc.nasa.gov/planetary/mesur.html | Ficha técnica y cronología | Datos de misión | Web oficial |
 | **Associated Press (1997-07-18).** *Pathfinder Glitch Found.* The Spokesman-Review | Reinicios y parche previsto para el sábado 19/7 | Corroboración secundaria de fechas | Prensa |
-| `fuentes/Mars_Pathfinder_reinicios_1997.docx` | Síntesis interna en español (910 palabras) | **No citable**; solo notas de estudio | Interno |
+| `fuentes/Mars_Pathfinder_reinicios_1997.docx` | Síntesis interna en español (910 palabras) | **No citable**; solo notas de estudio | **Ausente en disco** (2026-11-07) |
 
 > Las fuentes de Reeves son de 1997/1999 y no son arbitradas: **no cuentan** dentro de los 10 papers 2020–2025. Se citan como fuentes primarias del caso.
+
+#### Fuentes secundarias adicionales localizadas (2026-11-07; estado por fuente)
+
+| Fuente | Tipo y detalle | Uso recomendado | Límite / verificación |
+| :--- | :--- | :--- | :--- |
+| **Durkin, T. (1998).** *The Vx-Files: What the Media Couldn’t Tell You About Mars Pathfinder.* *Robot Science & Technology*, Issue 1, pp. 1–3. [PDF público](https://cpen432.github.io/resources/P4-mars.pdf) | Reportaje contemporáneo, construido a partir de la charla de David Wilner (Wind River) y declaraciones de Glenn Reeves (JPL). Describe VxWorks, el bus de información, la inversión de prioridades, las pruebas en réplica y el parche remoto; aclara que los datos ya recopilados no se perdieron. El PDF de 3 páginas está presente en `fuentes/P4-mars.pdf`; no se identificó quién lo incorporó. | Fuente secundaria de lectura rápida para explicar la cadena del incidente y situar a Sojourner en la misión. | No arbitrado ni escrito por el equipo; la secuencia se simplifica. Contrastar detalles de `pipe()`/`select()` con Reeves (1999). |
+| **Prause, C. R.; Gerlich, R.; Gerlich, R. (2024).** *Fatal Software Failures in Spaceflight.* *Encyclopedia*, 4(2), 936–965. DOI: [10.3390/encyclopedia4020061](https://doi.org/10.3390/encyclopedia4020061) | Artículo de revisión arbitrado y de acceso abierto; §3.12 resume Pathfinder dentro de una revisión de fallos de software espacial. | Contexto académico comparativo, no reconstrucción técnica principal. | El apartado es breve y afirma que se perdió ciencia ya recopilada; esto contradice Reeves (1999), que dice que se preservaron los datos y se aplazaron las actividades restantes del día. No usar esa afirmación sin corroboración primaria. |
+| **Pathan, R. M.** *Mars Pathfinder: Priority Inversion Problem.* Informe para un seminario sobre fallos de software. [PDF alojado en Chalmers](https://www.cse.chalmers.se/~risat/Report_MarsPathFinder.pdf) | Caso dedicado: explica la inversión de prioridades, identifica `bc_sched`, `bc_dist`, ASI/MET y tareas de prioridad media, y recorre bloqueo, deadline, watchdog, réplica, trazas y parche. | Mejor guía narrativa adicional para estudiar el orden de eventos y preparar la simulación. | No es artículo arbitrado ni evidencia independiente: declara que compila Reeves, Mike Jones y artículos de revista; algunas formulaciones simplifican el alcance de la opción de herencia. Usar Reeves para resolver discrepancias. |
+| **Brau, G. (2017).** *Integration of the Analysis of Non-Functional Properties in Model-Driven Engineering for Embedded Systems.* Tesis doctoral, Universidad de Luxemburgo / ISAE-SUPAERO. [PDF](https://orbilu.uni.lu/bitstream/10993/30827/1/thesis_v2.1.pdf) | §VII.2, pp. 132–140: modelo AADL, conjunto de siete tareas, parámetros temporales y diagrama de ejecución que muestra el incumplimiento de deadline; ensaya una corrección con Priority Ceiling Protocol. | Referencia técnica para construir un modelo temporal reproducible y explorar un contrafactual. | El modelo es una abstracción y sus parámetros no son una traza del vuelo; el contrafactual PCP difiere de la corrección real, que habilitó Priority Inheritance en los semáforos de `select()`. No tratarlo como reconstrucción exacta del código VxWorks. |
+
+> **Precisión del objeto del fallo:** los reinicios ocurrieron en el ordenador de vuelo del *lander* Pathfinder, no en el ordenador del rover Sojourner. Sojourner se comunicaba con la Tierra a través del lander, y su software de vuelo era independiente. Durkin es útil para explicar esa relación; NASA/JPL la confirma en [JPL Robotics](https://www-robotics.jpl.nasa.gov/what-we-do/flight-projects/pathfinder/).
 
 ### 4.2. Corpus científico 2020–2025 (10 papers)
 
@@ -209,8 +220,8 @@ Metadatos verificados contra Crossref el 2026-11-02.
 | Stallings — *Operating Systems: Internals and Design Principles* | Concurrencia, semáforos, monitores, interbloqueos | **Pendiente** |
 | Brookshear & Brylow — *Computer Science: An Overview* (12.ª ed.) | Contexto de arquitectura y capas | **Pendiente** |
 | Libro de Linux | Kernel, VFS, memoria, interrupciones | **Pendiente** |
-| Sha, Rajkumar, Lehoczky (1990) — *Priority Inheritance Protocols* | Fundamento teórico de PIP/PCP | **Pendiente de verificar** |
-| Liu & Layland (1973) — *Scheduling Algorithms for Multiprogramming* | Fundamento RM/EDF | **Pendiente de verificar** |
+| Sha, Rajkumar, Lehoczky (1990) — *Priority Inheritance Protocols* | Fundamento teórico de PIP/PCP | Verificado por DOI 10.1109/12.57058 (Crossref, 2026-11-09) |
+| Liu & Layland (1973) — *Scheduling Algorithms for Multiprogramming* | Fundamento RM/EDF | Verificado por DOI 10.1145/321738.321743 (Crossref, 2026-11-09) |
 | Kopetz — *Real-Time Systems* | Fundamento de sistemas de tiempo real | **Pendiente de verificar** |
 
 > Sin esta bibliografía no se puede sustentar la explicación de mutex, herencia de prioridad y planificación de prioridad fija sin depender solo de Reeves.
@@ -265,7 +276,7 @@ Este apartado responde, para cada fuente, tres preguntas: **cómo sirve al artí
 | F13 | Minaeva & Hanzálek 2021 | **3** | Secciones clave | Fundamento time-triggered y complejidad | pp. 1, 10, 15–22, 33–34 | II-A, II-C |
 | F14 | Farina et al. 2023 | **3** | Secciones clave | Interferencia de memoria y aislamiento hardware | pp. 1, 3–12 | II-C, IV-E |
 | F15 | Salman et al. 2022 | **2** | Secciones clave | Reservas y tareas elásticas | pp. 1–7 / PDF 1–7 | II-C |
-| F16 | `Mars_Pathfinder_reinicios_1997.docx` | **1** | Completo | Notas internas; **no citable** | §1–§8 | Ninguna |
+| F16 | `Mars_Pathfinder_reinicios_1997.docx` | **1** | **Ausente en disco** | Notas internas; **no citable** | §1–§8 | Ninguna |
 
 #### 4.6.3. Fichas detalladas
 
@@ -464,6 +475,7 @@ Este apartado responde, para cada fuente, tres preguntas: **cómo sirve al artí
 ##### F16. `Mars_Pathfinder_reinicios_1997.docx` — Prioridad 1
 
 - **Qué es:** síntesis interna en español, 910 palabras, con secciones §1–§8.
+- **Estado:** ausente en disco al 2026-11-07; no se pudo verificar el archivo.
 - **Cómo sirve:** notas de estudio y contraste; **no es una fuente citable**.
 - **Anclas:** §3 (tareas), §4 (secuencia), §5 (mecanismos), §6 (diagnóstico).
 - **Claims citables:** ninguno; se cita a Reeves.
@@ -599,9 +611,9 @@ texcount -inc -sub=none main.tex
 | :--- | :--- | :--- |
 | Fig. 1 | Arquitectura de Pathfinder (VME, 1553, lander/cruise, ASI/MET) | Redibujada desde Reeves 1997 |
 | Fig. 2 | Tareas y prioridades | Modelo de simulación |
-| Fig. 3 | Gantt S1: inversión y reset | `sim/out/s1_gantt.svg` |
-| Fig. 4 | Gantt S2: herencia de prioridad | `sim/out/s2_gantt.svg` |
-| Fig. 5 | Respuesta de `bc_dist` y barrido de carga | `sim/out/s4_barrido.svg` |
+| Fig. 3 (artículo: Fig. 1) | Timeline comparada S1/S2 | `entornoRTOS/out/s1_pip_off.txt`, `s2_pip_on.txt` (sustituye a `sim/out/s1_gantt.svg`) |
+| Fig. 4 | Gantt S2: herencia de prioridad | Incluida en la misma Fig. 1 (sustituye a `sim/out/s2_gantt.svg`) |
+| Fig. 5 (artículo: Fig. 2) | Bloqueo de `bc_dist` frente a `med_3` con cálculo analítico | `entornoRTOS/resultados/barrido_med3.csv`, `analitico_med3.csv` (sustituye a `sim/out/s4_barrido.svg`) |
 | Tabla I | Parámetros del modelo | Reeves + supuestos declarados |
 | Tabla II | Escenarios S0–S5 | §7.3 |
 | Tabla III | Resultados (bloqueo, misses, reinicios, overhead) | `sim/out/resultados.csv` |
@@ -720,17 +732,30 @@ sim/
 
 ### 8.1. Estado general
 
-**Actualización 2026-11-02 (OpenCode / DeepSeek V4.1 Flash):**
+**Actualización 2026-11-09 (OpenCode, Claude Haiku 5.5):**
+
+- **Fase actual:** Fase 4, redacción completa del borrador de `main.tex` con las cifras del barrido y del cálculo analítico. Compila en 8 páginas, 0 referencias indefinidas y 0 *overfull*. Conteo de texto: 4.949 palabras (texcount), por debajo del presupuesto de §6.2; se prefirió no rellenar el texto.
+- **Cambio de alcance:** ninguno; §3 y §6 se mantienen. La figura de barrido y la Tabla de validación pasan a depender de `entornoRTOS/`; §6.3 queda actualizado.
+- **Hallazgo nuevo:** la espera de `bc_dist` en S1 coincide con la recurrencia de tiempo de respuesta (Joseph & Pandya, 1986). El umbral de `med_3` queda entre 79 y 80 ms; la predicción se verificó en copia temporal.
+- **Correcciones de texto aplicadas:** atribución a Reeves (antena y CPU, retirada); comillas de prensa verificadas (``software glitch'' en Durkin; ``software problem'' en AP); «primer robot autónomo» sustituido por «primer robot móvil» según NASA; UNWIND en la secuencia; bloqueo censurado; tiempos de fin de sección crítica y de distribución.
+- **Verificación de referencias:** Liu & Layland (1973), Sha et al. (1990) y Prause et al. (2024) confirmados por DOI (Crossref). Joseph & Pandya (1986) confirmado por DOI, pero Crossref lista solo a Joseph como autor; **pendiente de verificar la autoría completa** antes de la entrega.
+- **Próximo hito:** revisión del texto por dos integrantes con la rúbrica de coevaluación, y cierre de cifras con la trazabilidad de §8.3 del `entornoRTOS/AGENTS.md`; después, slides.
+- **Bloqueos:** bibliografía base sigue ausente (no es necesaria con las referencias actuales); 2 EID fuera de Scopus; VOSviewer inconsistente.
+- **Git:** cambios sin confirmar en `main.tex`, `references.bib`, `AGENTS.md` y en `entornoRTOS/` (excluido de Git).
+
+**Actualización 2026-11-07 (OpenCode; estado base del proyecto revisado el 2026-11-02):**
 
 - **Tópico:** fallo del RTOS de Mars Pathfinder; artículo + reconstrucción visual.
 - **Reapertura del artículo (2026-11-02):** el artículo IEEE vuelve a ser entregable activo, junto con el film 3D. La base empírica es `entornoRTOS/`; el motor `sim/` queda archivado.
 - **Mapa de fuentes:** §4.6 es la base factual del artículo (16 fichas con anclas verificadas).
 - **Fase actual:** Fase 4 (borrador completo; revisión pendiente). Borrador: **5.221 palabras**, **8 páginas**, **16 referencias**, 0 errores. Fase 3 completada en `entornoRTOS/`; Fase 6 (film) completada.
-- **Próximo hito:** revisión de contenido, recuperación de la bibliografía base y ajuste de página; después, slides.
+- **Próximo hito:** revisión de contenido, integración de la matriz en II-C/II-D, recuperación de la bibliografía base y ajuste de página; después, slides.
 - **Bloqueos:** bibliografía base ausente (Silberschatz, Stallings); 2 EID fuera de Scopus; VOSviewer inconsistente.
 - **Plantilla:** `main.tex` activo; carátula, título, resumen y keywords actualizados.
 - **Git:** repositorio con historial; `entornoRTOS/` y `simulacion3D/` excluidos del índice el 2026-11-05 (siguen en disco). El historial anterior aún contiene sus blobs; para un GitHub sin ellos habría que reescribir la historia.
 - **Riesgo principal:** cumplir 5–10 páginas de solo texto y recuperar la bibliografía base antes del 29/11.
+- **Búsqueda adicional (2026-11-07):** localizados Durkin (1998), Prause et al. (2024), el informe dedicado de Pathan y la tesis de Brau (2017). El PDF de Durkin está presente en `fuentes/P4-mars.pdf` (procedencia no identificada); Pathan está en `fuentes/Report_MarsPathFinder.pdf`; Brau sigue en línea y no se descargó. Reeves sigue siendo la evidencia técnica principal.
+- **Matriz de fuentes (2026-11-07):** creada `fuentes/analisis_bibliografico/Matriz_Fuentes_15.xlsx` con 10 hojas, 15 fuentes planeadas (10 RTOS + 4 Pathfinder + 1 nota interna) y 45/45 validaciones PASS. La nota interna `.docx` no está en disco; el conteo real es 14 fuentes / 15 archivos.
 
 ### 8.2. Checklists
 
@@ -754,19 +779,22 @@ sim/
 #### Fase 2 — Corpus (completada salvo pendientes)
 - [x] 10 PDFs 2020–2025 en `fuentes/`.
 - [x] Matriz XLSX/CSV y ZIP del corpus.
-- [x] Fuentes primarias de Pathfinder (2 HTML + docx).
+- [x] Fuentes primarias de Pathfinder (2 HTML); nota interna `.docx` ausente en disco al 2026-11-07.
 - [x] EID de los 10 identificados.
 - [x] Mapa de explotación del corpus (§4.6) con prioridades, páginas clave y matriz de cobertura.
+- [x] Matriz de extracción de las 15 fuentes (`Matriz_Fuentes_15.xlsx`): 10 RTOS + 4 Pathfinder + 1 nota interna; 45/45 validaciones PASS.
 - [ ] Recuperar bibliografía base (Silberschatz, Stallings, etc.).
 - [ ] Exportación Scopus única de los 10.
 - [x] Registrar los 10 en `references.bib` con metadatos completos.
 - [ ] Rehacer o descartar la figura de VOSviewer.
+- [ ] Evaluar si incorporar el informe de Pathan y el modelo de la tesis de Brau como fuentes complementarias del caso.
 
 #### Fase 3 — Simulación (completada en `entornoRTOS/`)
 - [x] Entorno C11 + `switch.S` con scheduler, mutex, `select()` y watchdog.
 - [x] S0–S3 verificados (`make test` PASS; S0 0, S1 3, S2 0, S3 0).
 - [x] Trazas y visualizador de eventos.
-- [ ] S4/S5 (barrido y sensibilidad) — opcional, trabajo futuro.
+- [x] S4: barrido de `med_3` (11 valores) con cálculo analítico y verificación de 79/80 ms (2026-11-09).
+- [ ] S5 (sensibilidad a la sección crítica y a los períodos supuestos) — trabajo futuro.
 
 #### Fase 4 — Redacción (borrador completo)
 - [x] Estructura, tesis y RQ definidas.
@@ -774,7 +802,10 @@ sim/
 - [x] Desarrollo (por qué / cómo / solución) y validación.
 - [x] Discusión y Conclusiones.
 - [x] Resumen y keywords.
-- [x] Verificación de 5–10 páginas (`make count`: 5.221 palabras, 8 páginas).
+- [x] Verificación de 5–10 páginas (texcount: 4.949 palabras de texto; 8 páginas; 2026-11-09).
+- [x] Cifras del artículo trazadas a `entornoRTOS/` (barrido, analítico, trazas, mutaciones, cobertura).
+- [ ] Revisión del texto por dos integrantes con la rúbrica de coevaluación.
+- [ ] Verificar la autoría completa de Joseph & Pandya (1986) en la fuente primaria.
 
 #### Fase 5 — Presentación (adaptada: exposición con el film)
 - [ ] Slides en PDF.
@@ -800,6 +831,11 @@ sim/
 
 | Fecha | Agente | Archivos afectados | Cambio | Verificación |
 | :--- | :--- | :--- | :--- | :--- |
+| **2026-11-09** | OpenCode (Claude Haiku 5.5) | `main.tex`, `references.bib`, `AGENTS.md`, `main.pdf`; `entornoRTOS/tests/barrido_med3.sh`, `entornoRTOS/tests/analisis_bloqueo.py`, `entornoRTOS/resultados/barrido_med3.csv`, `entornoRTOS/resultados/analitico_med3.csv`, `entornoRTOS/resultados/README.md`, `entornoRTOS/AGENTS.md` | Redacción completa del artículo según el plan aprobado (IMRyD). Se añade el cálculo analítico del bloqueo de `bc_dist` (recurrencia de tiempo de respuesta), el barrido versionado (11 valores) y la predicción del umbral 79–80 ms, verificada en copia temporal. Se corrigen atribuciones a Reeves, UNWIND, censura del bloqueo y fin de sección crítica; se incorporan Durkin, Prause, Brau y Joseph & Pandya. Se verifican por DOI Liu, Sha y Prause. | `./build.sh` OK: 8 páginas; 0 *overfull*; 0 referencias indefinidas; texcount 4.949 palabras de texto; `make test` PASS; `validate_traces.py` PASS; barrido de 9 puntos previos idéntico; 79 ms: 0 reinicios; 80 ms: 3 reinicios; `config.h` sin cambios. |
+| **2026-11-07** | OpenCode (DeepSeek V4.1 Flash) | `fuentes/analisis_bibliografico/Matriz_Fuentes_15.xlsx`, `AGENTS.md` | Crea la matriz de 15 fuentes (10 RTOS + 4 Pathfinder + 1 nota interna) con 10 hojas y extracción de resumen, marco teórico, método, resultados, discusión y conclusiones. | Validación 45/45 PASS: 15 fuentes, 10 RTOS, 5 Pathfinder, 16 filas de archivo (15 reales + 1 ausente), 10 hojas; `zipfile.testzip()` y `load_workbook()` OK. |
+| **2026-11-07** | OpenCode (DeepSeek V4.1 Flash) | `main.tex` (restaurado) | Restaura la fuente del artículo desde `HEAD`; no se restaura el `.docx`. | `git restore main.tex`; 420 líneas; `git status` mantiene el `.docx` borrado y las fuentes nuevas sin trackear. |
+| **2026-11-07** | Codex | `AGENTS.md`; detectado `fuentes/P4-mars.pdf` (sin modificar) | Ampliada la búsqueda de fuentes explicativas no Scopus; añadidos el informe de Pathan y el capítulo de modelado de la tesis de Brau con límites de uso. Durante la verificación se encontró local el PDF de Durkin; Codex no lo descargó y no se determinó su procedencia. | Leídos el apartado técnico del informe y §VII.2 (pp. 132–140) de la tesis; comparados mecanismo de bloqueo y arreglo con Reeves (1999); `P4-mars.pdf`: 3 páginas. |
+| **2026-11-07** | Codex | `AGENTS.md` | Búsqueda comparativa de fuentes adicionales centradas en Pathfinder; registradas como candidatas Durkin (1998) y Prause et al. (2024), con diferencias de nivel de detalle y una discrepancia sobre pérdida de datos. Sin descargas ni cambios al corpus local. | Artículo de Durkin leído en sus 3 páginas; revisión de Prause verificada en registro institucional y contrastada con la cuenta de Reeves; JPL confirma que el lander retransmitía comunicaciones del rover. |
 | **2026-11-05** | OpenCode (DeepSeek V4.1 Flash) | `.gitignore`, `AGENTS.md`; `entornoRTOS/`, `simulacion3D/` (retirados del índice) | Excluye los entornos locales de Git/GitHub y los retira del índice sin borrar archivos. | `git ls-files` ya no los lista; archivos intactos en disco. |
 | **2026-11-02** | OpenCode (DeepSeek V4.1 Flash) | `entornoRTOS/` (fuentes, tests, trazas, viewer) | Congela la base empírica del artículo: S0–S3, pruebas de bus y contexto, determinismo y trazas versionadas. Commit `6041471`. | `make test` PASS: S0 0/17, S1 3/125, S2 0/5, S3 0/3; determinismo PASS. |
 | **2026-11-02** | OpenCode (DeepSeek V4.1 Flash) | `main.tex`, `references.bib`, `AGENTS.md` | Reapertura del artículo; 16 referencias verificadas; borrador completo con Introducción, marco teórico, Método, Resultados S0–S3, timeline, discusión y conclusiones. | `./build.sh` OK; 8 páginas; 5.221 palabras; 0 overfull; 16 citas sin undefined. |
@@ -825,18 +861,23 @@ sim/
 
 | Ruta | Tipo | Propósito | Estado | Última modificación |
 | :--- | :--- | :--- | :--- | :--- |
-| `AGENTS.md` | Documento maestro | Reglas, definición, estado y mapa de fuentes | Activo; incluye §4.6 | 2026-11-02 · OpenCode |
+| `AGENTS.md` | Documento maestro | Reglas, definición, estado y mapa de fuentes | Activo; incluye §4.6 y fuentes secundarias candidatas | 2026-11-07 · OpenCode |
 | `docs/HISTORIAL.md` | Archivo | Bitácora anterior | Activo | 2026-11-02 · OpenCode |
-| `main.tex` | LaTeX | Carátula + artículo | Artículo completo (borrador) | 2026-11-02 · OpenCode |
-| `main.pdf` | PDF generado | Compilación del artículo | 8 páginas; 5.221 palabras | 2026-11-02 · OpenCode |
-| `references.bib` | BibTeX | Citas | 16 entradas verificadas | 2026-11-02 · OpenCode |
+| `main.tex` | LaTeX | Carátula + artículo | Artículo completo (borrador revisado con cifras de `entornoRTOS/`) | 2026-11-09 · OpenCode |
+| `main.pdf` | PDF generado | Compilación del artículo | 8 páginas; 4.949 palabras de texto | 2026-11-09 · OpenCode |
+| `references.bib` | BibTeX | Citas | 20 entradas (16 + Joseph & Pandya, Durkin, Prause, Brau) | 2026-11-09 · OpenCode |
 | `IEEEtran.cls` / `.bst` | Clase/estilo | Formato IEEE | Estable | 2026-10-11 |
 | `build.sh` / `Makefile` | Scripts | Compilación y conteo | Estable | 2026-10-30 |
 | `img/logoLaSalleUniversidad.png` | Imagen | Logo de carátula | Estable | 2026-10-11 |
-| `fuentes/*.pdf` | Corpus | 10 papers + copia ReTiF | Completo | 2026-11-01 |
+| `fuentes/*.pdf` | Corpus | 10 papers + copia ReTiF + Durkin + Pathan | Completo | 2026-11-07 |
+| `fuentes/P4-mars.pdf` | PDF secundario | Durkin (1998), artículo de revista sobre Pathfinder, 3 páginas | Presente en disco; procedencia de incorporación no identificada | 2026-11-07 |
+| `fuentes/Report_MarsPathFinder.pdf` | PDF secundario | Pathan, informe de seminario sobre el caso, 14 páginas | Presente en disco; fuente secundaria, no arbitrada | 2026-11-07 |
 | `fuentes/*.html` | Fuentes primarias | Reeves 1997/1999 | Completo | 2026-10-31 |
-| `fuentes/Mars_Pathfinder_reinicios_1997.docx` | Notas | Síntesis interna (no citables) | Completo | 2026-10-31 |
+| `fuentes/Mars_Pathfinder_reinicios_1997.docx` | Notas | Síntesis interna (no citable) | **Ausente en disco** (2026-11-07); no incluida en el conteo real | 2026-10-31 |
 | `fuentes/analisis_bibliografico/Matriz_Bibliografica_RTOS.xlsx` | Datos | Matriz bibliográfica | Completo | 2026-10-31 |
+| `fuentes/analisis_bibliografico/Fuentes_Nivel_Academico.xlsx` | Hoja de cálculo | Fuentes y criterios de nivel académico | Revisado; base de la matriz | 2026-11-07 |
+| `fuentes/analisis_bibliografico/Matriz_Fuentes_15.xlsx` | Hoja de cálculo | Matriz de 15 fuentes y extracción; 10 hojas | Completo; 45/45 PASS | 2026-11-07 · OpenCode |
+| `fuentes/analisis_bibliografico/Matriz_Fuentes_15_*.csv` | Datos | Exportación de control de las hojas 02, 04, 05 y 07 | Completo | 2026-11-07 · OpenCode |
 | `fuentes/analisis_bibliografico/Matriz_Rtos_10.csv` | Datos | Matriz en abierto | Completo | 2026-10-31 |
 | `fuentes/analisis_bibliografico/scopus_10_original.csv` | Datos | Exportación Scopus (8/10) | Parcial | 2026-10-31 |
 | `fuentes/analisis_bibliografico/RTOS_10_articulos_2020-2025.zip` | ZIP | Corpus final | Completo | 2026-10-31 |
@@ -845,7 +886,10 @@ sim/
 | `fuentes/analisis_bibliografico/VOSviewer_*` | Datos | Mapa bibliométrico | **Inconsistente** | 2026-10-31 |
 | `sim/` | Código | Motor S0–S5 | **Archivado** (sustituido por el film) | — |
 | `entornoRTOS/` | Código | Entorno RTOS modelo + software de vuelo; S0–S3 | **Local; fuera de Git** (2026-11-05); base empírica (commit `6041471`) | 2026-11-02 · OpenCode |
-| `entornoRTOS/AGENTS.md` | Documento | Contrato local del entorno RTOS | Activo | 2026-11-02 · OpenCode |
+| `entornoRTOS/AGENTS.md` | Documento | Contrato local del entorno RTOS | Activo | 2026-11-09 · OpenCode |
+| `entornoRTOS/tests/barrido_med3.sh` | Shell | Regenera el barrido de `med_3` en copia temporal | Activo | 2026-11-09 · OpenCode |
+| `entornoRTOS/tests/analisis_bloqueo.py` | Python | Cálculo analítico del bloqueo de `bc_dist` | Activo | 2026-11-09 · OpenCode |
+| `entornoRTOS/resultados/analitico_med3.csv` | Datos | Predicción analítica frente al barrido | Activo | 2026-11-09 · OpenCode |
 | `simulacion3D/AGENTS.md` | Documento | Contrato local completo: secuencia de 15 planos, producción, pipeline y R0 | Activo; cierre registrado | 2026-11-02 · OpenCode |
 | `simulacion3D/README.md` | Documento | Build, render y entregable final | Activo | 2026-11-02 · OpenCode |
 | `simulacion3D/STORYBOARD.md` | Documento | Guion visual de 15 planos, 4320 frames | Activo (I1) | 2026-11-02 · OpenCode |
