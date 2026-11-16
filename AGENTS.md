@@ -2,7 +2,7 @@
 
 > **ESTADO DEL DOCUMENTO:** vivo y de actualización obligatoria.
 > **LEER AL INICIAR. ACTUALIZAR AL CERRAR CADA TURNO.**
-> Última actualización: 2026-11-09 · OpenCode (Claude Haiku 5.5)
+> Última actualización: 2026-11-15 · OpenCode (DeepSeek V4.1 Flash)
 
 **Mapa de lectura rápida**
 - Agente nuevo: §8.1 (estado) → §3 (qué se investiga) → §7.7 (próximos pasos).
@@ -589,7 +589,7 @@ texcount -inc -sub=none main.tex
 
 ### 6.1. Título y tesis
 
-**Título:** *Inversión de prioridades en el RTOS de Mars Pathfinder: por qué falló, cómo falló y cómo se corrigió.*
+**Título:** *Sistemas de tiempo real (RTOS): análisis técnico de la inversión de prioridades en Mars Pathfinder.*
 
 **Tesis:** ver §3.3.
 
@@ -597,27 +597,27 @@ texcount -inc -sub=none main.tex
 
 | Sección | Palabras | Contenido |
 | :--- | ---: | :--- |
-| Resumen + keywords | 220 | Contexto, fallo, método, hallazgos, implicancia |
+| Resumen + keywords | 220 | Contexto, problema, objetivo, método, resultados y conclusión; 6 keywords |
 | I. Introducción | 900 | Misión, reinicios, brecha, RQ1–RQ3, contribuciones, organización |
-| II. Marco teórico y estado del arte | 1 100 | RTOS y prioridad fija; inversión de prioridades y PIP; los 10 papers en 3 bloques |
-| III. Método | 1 300 | Estudio de caso + simulación; fuentes; modelo; escenarios; métricas; validación |
-| IV. Desarrollo y discusión | 3 300 | IV-A por qué falló; IV-B cómo falló; IV-C cómo se solucionó; IV-D validación; IV-E lecciones |
-| V. Conclusiones | 500 | Respuestas a RQ1–RQ3, límites, trabajo futuro |
-| **Total** | **≈ 7 300** | 7–9 páginas de texto |
+| II. Marco teórico y estado del arte | 1 100 | RTOS y prioridad fija; inversión y PIP; 10 papers en 3 bloques; tabla del corpus |
+| III. Método | 1 400 | Revisión narrativa crítica; fuentes; modelo; escenarios; predicción analítica; validación |
+| IV. Desarrollo | 2 000 | Por qué falló; cómo falló; cómo se solucionó; validación y sensibilidad |
+| V. Discusión | 1 700 | H1 causa, H2 manifestación, H3 corrección; comparación con la literatura |
+| VI. Conclusiones | 500 | Respuestas a RQ1–RQ3, límites y trabajo futuro |
+| **Total** | **≈ 6 700** | 10 páginas totales; 7–8 de texto |
 
 ### 6.3. Figuras y tablas
 
 | Elemento | Contenido | Fuente |
 | :--- | :--- | :--- |
-| Fig. 1 | Arquitectura de Pathfinder (VME, 1553, lander/cruise, ASI/MET) | Redibujada desde Reeves 1997 |
-| Fig. 2 | Tareas y prioridades | Modelo de simulación |
-| Fig. 3 (artículo: Fig. 1) | Timeline comparada S1/S2 | `entornoRTOS/out/s1_pip_off.txt`, `s2_pip_on.txt` (sustituye a `sim/out/s1_gantt.svg`) |
-| Fig. 4 | Gantt S2: herencia de prioridad | Incluida en la misma Fig. 1 (sustituye a `sim/out/s2_gantt.svg`) |
-| Fig. 5 (artículo: Fig. 2) | Bloqueo de `bc_dist` frente a `med_3` con cálculo analítico | `entornoRTOS/resultados/barrido_med3.csv`, `analitico_med3.csv` (sustituye a `sim/out/s4_barrido.svg`) |
-| Tabla I | Parámetros del modelo | Reeves + supuestos declarados |
-| Tabla II | Escenarios S0–S5 | §7.3 |
-| Tabla III | Resultados (bloqueo, misses, reinicios, overhead) | `sim/out/resultados.csv` |
-| Tabla IV | Cadena de evidencia | §4.1 |
+| Fig. 1 | Timeline comparada S1/S2 | `entornoRTOS/out/s1_pip_off.txt`, `s2_pip_on.txt` |
+| Fig. 2 | Bloqueo de `bc_dist` frente a `med_3` con cálculo analítico | `entornoRTOS/resultados/barrido_med3.csv`, `analitico_med3.csv` |
+| Tabla I | Composición del corpus (años, revistas, cuartiles) | `Matriz_Rtos_10.csv` |
+| Tabla II | Cadena de evidencia del caso | Reeves 1997/1999, NASA, AP |
+| Tabla III | Tareas del modelo y supuestos | Reeves + calibración |
+| Tabla IV | Secuencia del fallo en S1 | `entornoRTOS/out/s1_pip_off.txt` |
+| Tabla V | Resultados S0–S3 | `entornoRTOS/out/` |
+| Tabla VI | Resumen de validación | `entornoRTOS/resultados/README.md` |
 
 ### 6.4. Mapa de citas por sección
 
@@ -633,7 +633,8 @@ texcount -inc -sub=none main.tex
 | IV-C. Cómo se solucionó | Reeves 1999; simulación S2/S3 |
 | IV-D. Validación | Simulación S4/S5 |
 | IV-E. Lecciones | Dong; Timerlat; ReTiF; Manjunath; Farina; Akesson |
-| V. Conclusiones | Síntesis |
+| V. Discusión | H1: Sha; Dong; ReTiF; Brau. H2: Akesson; Guasque; He; Timerlat. H3: Sha; Dong; Manjunath; Farina; Salman |
+| VI. Conclusiones | Síntesis |
 
 ### 6.5. Reglas de integridad factual
 
@@ -732,6 +733,16 @@ sim/
 
 ### 8.1. Estado general
 
+**Actualización 2026-11-15 (OpenCode, DeepSeek V4.1 Flash):**
+
+- **Título:** *Sistemas de tiempo real (RTOS): análisis técnico de la inversión de prioridades en Mars Pathfinder*.
+- **Resumen:** 219 palabras, 0 citas; 6 palabras clave específicas.
+- **Estructura:** I–VI, con V. Discusión (H1–H3) y VI. Conclusiones.
+- **Métricas:** 6.700 palabras; 10 páginas totales; 20 referencias; 14 DOI visibles; 0 overfull; 0 referencias indefinidas.
+- **Sistematización:** hoja `09_Sistematizacion` de `Matriz_Fuentes_15.xlsx`; 15 fuentes, 17 columnas, 0 campos clave vacíos.
+- **Próximo hito:** revisión por dos integrantes con la rúbrica y slides.
+- **Bloqueos:** autoría completa de Joseph & Pandya pendiente; bibliografía base ausente; 2 EID fuera de Scopus.
+
 **Actualización 2026-11-09 (OpenCode, Claude Haiku 5.5):**
 
 - **Fase actual:** Fase 4, redacción completa del borrador de `main.tex` con las cifras del barrido y del cálculo analítico. Compila en 8 páginas, 0 referencias indefinidas y 0 *overfull*. Conteo de texto: 4.949 palabras (texcount), por debajo del presupuesto de §6.2; se prefirió no rellenar el texto.
@@ -802,13 +813,17 @@ sim/
 - [x] Desarrollo (por qué / cómo / solución) y validación.
 - [x] Discusión y Conclusiones.
 - [x] Resumen y keywords.
-- [x] Verificación de 5–10 páginas (texcount: 4.949 palabras de texto; 8 páginas; 2026-11-09).
+- [x] Verificación de 5–10 páginas (texcount: 6.700 palabras; 10 páginas; 2026-11-15).
 - [x] Cifras del artículo trazadas a `entornoRTOS/` (barrido, analítico, trazas, mutaciones, cobertura).
+- [x] Discusión por hipótesis H1–H3 con comparación bibliográfica.
+- [x] DOI visibles en `main.bbl` (14).
+- [x] Sistematización en `Matriz_Fuentes_15.xlsx`, hoja `09_Sistematizacion` (15 fuentes, 17 columnas).
+- [x] Título, resumen (219 palabras, 0 citas) y 6 keywords alineados con la recomendación docente.
 - [ ] Revisión del texto por dos integrantes con la rúbrica de coevaluación.
 - [ ] Verificar la autoría completa de Joseph & Pandya (1986) en la fuente primaria.
 
 #### Fase 5 — Presentación (adaptada: exposición con el film)
-- [ ] Slides en PDF.
+- [x] Slides en PDF (`slides/presentacion.pdf`, 13 páginas).
 - [ ] Guion de 10 minutos y banco de preguntas.
 - [ ] Ensayo de los 5 indicadores de coevaluación.
 - [ ] ZIP final y entrega del 29/11.
@@ -831,6 +846,7 @@ sim/
 
 | Fecha | Agente | Archivos afectados | Cambio | Verificación |
 | :--- | :--- | :--- | :--- | :--- |
+| **2026-11-15** | OpenCode (DeepSeek V4.1 Flash) | `main.tex`, `references.bib`, `main.pdf`, `AGENTS.md`, `Matriz_Fuentes_15.xlsx`, `slides/presentacion.tex`, `slides/presentacion.pdf`, `docs/REVISION_RUBRICA.md` | Ejecuta I1–I16 del plan docente: título con patrón “Sistemas de tiempo real (RTOS): análisis técnico de…”, resumen de 219 palabras sin citas, 6 keywords específicas, estrategia de revisión, tabla del corpus, discusión por hipótesis H1–H3, DOI visibles, hoja `09_Sistematizacion`, diapositivas y checklist de coevaluación. | `./build.sh` OK: 10 páginas; 6.700 palabras; 0 overfull; 0 indefinidas; 14 DOI en `main.bbl`; Excel: 15 fuentes, 17 columnas, 0 campos clave vacíos; slides: 13 páginas, 0 errores. |
 | **2026-11-09** | OpenCode (Claude Haiku 5.5) | `main.tex`, `references.bib`, `AGENTS.md`, `main.pdf`; `entornoRTOS/tests/barrido_med3.sh`, `entornoRTOS/tests/analisis_bloqueo.py`, `entornoRTOS/resultados/barrido_med3.csv`, `entornoRTOS/resultados/analitico_med3.csv`, `entornoRTOS/resultados/README.md`, `entornoRTOS/AGENTS.md` | Redacción completa del artículo según el plan aprobado (IMRyD). Se añade el cálculo analítico del bloqueo de `bc_dist` (recurrencia de tiempo de respuesta), el barrido versionado (11 valores) y la predicción del umbral 79–80 ms, verificada en copia temporal. Se corrigen atribuciones a Reeves, UNWIND, censura del bloqueo y fin de sección crítica; se incorporan Durkin, Prause, Brau y Joseph & Pandya. Se verifican por DOI Liu, Sha y Prause. | `./build.sh` OK: 8 páginas; 0 *overfull*; 0 referencias indefinidas; texcount 4.949 palabras de texto; `make test` PASS; `validate_traces.py` PASS; barrido de 9 puntos previos idéntico; 79 ms: 0 reinicios; 80 ms: 3 reinicios; `config.h` sin cambios. |
 | **2026-11-07** | OpenCode (DeepSeek V4.1 Flash) | `fuentes/analisis_bibliografico/Matriz_Fuentes_15.xlsx`, `AGENTS.md` | Crea la matriz de 15 fuentes (10 RTOS + 4 Pathfinder + 1 nota interna) con 10 hojas y extracción de resumen, marco teórico, método, resultados, discusión y conclusiones. | Validación 45/45 PASS: 15 fuentes, 10 RTOS, 5 Pathfinder, 16 filas de archivo (15 reales + 1 ausente), 10 hojas; `zipfile.testzip()` y `load_workbook()` OK. |
 | **2026-11-07** | OpenCode (DeepSeek V4.1 Flash) | `main.tex` (restaurado) | Restaura la fuente del artículo desde `HEAD`; no se restaura el `.docx`. | `git restore main.tex`; 420 líneas; `git status` mantiene el `.docx` borrado y las fuentes nuevas sin trackear. |
@@ -863,9 +879,9 @@ sim/
 | :--- | :--- | :--- | :--- | :--- |
 | `AGENTS.md` | Documento maestro | Reglas, definición, estado y mapa de fuentes | Activo; incluye §4.6 y fuentes secundarias candidatas | 2026-11-07 · OpenCode |
 | `docs/HISTORIAL.md` | Archivo | Bitácora anterior | Activo | 2026-11-02 · OpenCode |
-| `main.tex` | LaTeX | Carátula + artículo | Artículo completo (borrador revisado con cifras de `entornoRTOS/`) | 2026-11-09 · OpenCode |
-| `main.pdf` | PDF generado | Compilación del artículo | 8 páginas; 4.949 palabras de texto | 2026-11-09 · OpenCode |
-| `references.bib` | BibTeX | Citas | 20 entradas (16 + Joseph & Pandya, Durkin, Prause, Brau) | 2026-11-09 · OpenCode |
+| `main.tex` | LaTeX | Carátula + artículo | Artículo completo (10 páginas, 6.700 palabras) | 2026-11-15 · OpenCode |
+| `main.pdf` | PDF generado | Compilación del artículo | 10 páginas; 6.700 palabras | 2026-11-15 · OpenCode |
+| `references.bib` | BibTeX | Citas | 20 entradas; 14 DOI visibles | 2026-11-15 · OpenCode |
 | `IEEEtran.cls` / `.bst` | Clase/estilo | Formato IEEE | Estable | 2026-10-11 |
 | `build.sh` / `Makefile` | Scripts | Compilación y conteo | Estable | 2026-10-30 |
 | `img/logoLaSalleUniversidad.png` | Imagen | Logo de carátula | Estable | 2026-10-11 |
@@ -876,7 +892,7 @@ sim/
 | `fuentes/Mars_Pathfinder_reinicios_1997.docx` | Notas | Síntesis interna (no citable) | **Ausente en disco** (2026-11-07); no incluida en el conteo real | 2026-10-31 |
 | `fuentes/analisis_bibliografico/Matriz_Bibliografica_RTOS.xlsx` | Datos | Matriz bibliográfica | Completo | 2026-10-31 |
 | `fuentes/analisis_bibliografico/Fuentes_Nivel_Academico.xlsx` | Hoja de cálculo | Fuentes y criterios de nivel académico | Revisado; base de la matriz | 2026-11-07 |
-| `fuentes/analisis_bibliografico/Matriz_Fuentes_15.xlsx` | Hoja de cálculo | Matriz de 15 fuentes y extracción; 10 hojas | Completo; 45/45 PASS | 2026-11-07 · OpenCode |
+| `fuentes/analisis_bibliografico/Matriz_Fuentes_15.xlsx` | Hoja de cálculo | Matriz de 15 fuentes y extracción; incluye `09_Sistematizacion` (15 fuentes, 17 columnas) | Completo; 45/45 PASS; 0 vacíos clave | 2026-11-15 · OpenCode |
 | `fuentes/analisis_bibliografico/Matriz_Fuentes_15_*.csv` | Datos | Exportación de control de las hojas 02, 04, 05 y 07 | Completo | 2026-11-07 · OpenCode |
 | `fuentes/analisis_bibliografico/Matriz_Rtos_10.csv` | Datos | Matriz en abierto | Completo | 2026-10-31 |
 | `fuentes/analisis_bibliografico/scopus_10_original.csv` | Datos | Exportación Scopus (8/10) | Parcial | 2026-10-31 |
@@ -906,7 +922,10 @@ sim/
 | `simulacion3D/assets/code/` | Imágenes/Script | Texturas reales de código/terminal y generador | Activo | 2026-11-02 · OpenCode |
 | `simulacion3D/assets/fonts/` | Fuentes | DejaVu Sans Mono | Activo | 2026-11-02 · OpenCode |
 | `simulacion3D/out/spike/` | PNG | Frames de prueba (ignorados por git) | Activo | 2026-11-02 · OpenCode |
-| `slides/` | Presentación | Slides de la exposición | Pendiente (exposición) | — |
+| `slides/` | Presentación | Diapositivas de la exposición | Completo (13 páginas) | 2026-11-15 · OpenCode |
+| `slides/presentacion.tex` | LaTeX/Beamer | Fuente de las diapositivas | Activo | 2026-11-15 · OpenCode |
+| `slides/presentacion.pdf` | PDF | Diapositivas de la exposición | Completo (13 páginas) | 2026-11-15 · OpenCode |
+| `docs/REVISION_RUBRICA.md` | Documento | Checklist de coevaluación y revisión técnica | Activo | 2026-11-15 · OpenCode |
 | `.gitignore` | Git | Exclusiones | Activo | 2026-11-02 · OpenCode |
 
 ---

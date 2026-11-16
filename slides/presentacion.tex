@@ -1,0 +1,189 @@
+\documentclass[10pt,aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetheme{Madrid}
+\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\title[Sistemas de tiempo real (RTOS)]{Sistemas de tiempo real (RTOS):\\ análisis técnico de la inversión de prioridades en Mars Pathfinder}
+\author{Diego Zapana · Heydy Castillo · Angelica Huaman · Grecia Mamani}
+\institute{Sistemas Operativos · Mg. Maribel Molina Barriga\\Universidad La Salle}
+\date{Noviembre de 2026}
+
+\begin{document}
+\shorthandoff{<>}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{El caso}
+  \begin{itemize}
+    \item Mars Pathfinder aterrizó el 4 de julio de 1997 y desplegó el rover Sojourner.
+    \item Días después, el ordenador de vuelo del \emph{lander} comenzó a reiniciarse.
+    \item No era un fallo aleatorio: era una inversión de prioridades no acotada.
+    \item El fallo ocurrió en el \emph{lander}, no en el rover; el \emph{lander} era el enlace de comunicaciones.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Preguntas de investigación}
+  \begin{block}{RQ1}
+    ¿Cuál fue la causa raíz y qué condiciones la hicieron posible?
+  \end{block}
+  \begin{block}{RQ2}
+    ¿Cómo se manifestó en el ciclo de 1553 y qué papel jugó el watchdog?
+  \end{block}
+  \begin{block}{RQ3}
+    ¿Qué corrección se aplicó y qué evidencia demuestra que funcionó?
+  \end{block}
+\end{frame}
+
+\begin{frame}{Por qué falló}
+  \begin{itemize}
+    \item El mutex interno de \texttt{select()} se creó sin herencia de prioridad.
+    \item \texttt{ASI/MET} (prioridad 7) tomó el mutex y fue desalojada antes de liberarlo.
+    \item \texttt{bc\_dist} (prioridad 3) quedó bloqueada esperando el mutex.
+    \item Las tareas medias (prioridades 4--6) impidieron que \texttt{ASI/MET} avanzara.
+  \end{itemize}
+  \begin{alertblock}{Cadena causal}
+    Causa inmediata: opción del mutex. Condición habilitante: carga de tareas medias. Condición latente: pruebas de ``mejor caso''.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Cómo falló: secuencia S1}
+  \centering
+  \small
+  \begin{tabular}{c l}
+    \toprule
+    \textbf{t (ms)} & \textbf{Evento} \\
+    \midrule
+    499,0 & \texttt{ASI/MET} adquiere \texttt{select\_mutex} \\
+    500,0 & \texttt{bc\_sched} desaloja a \texttt{ASI/MET} \\
+    500,1 & \texttt{bc\_dist} se bloquea en el mutex \\
+    507,1 & \texttt{med\_3} inicia su ráfaga \\
+    625,0 & \texttt{bc\_sched} detecta el incumplimiento y reinicia \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.3cm}
+  \begin{itemize}
+    \item Bloqueo de \texttt{bc\_dist}: 125~ms.
+    \item Tres reinicios en dos segundos simulados.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Modelo determinista}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{itemize}
+        \item C11 + ensamblador x86-64 (\texttt{switch.S}).
+        \item Tiempo simulado, sin reloj de pared ni aleatoriedad.
+        \item Tareas, mutex, \texttt{pipe()}, \texttt{select()}, bus 1553 y watchdog.
+        \item Traza de eventos y visualizador.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{block}{Escenarios}
+        \begin{tabular}{l c c}
+          \toprule
+          & \textbf{PIP} & \textbf{Mutex} \\
+          \midrule
+          S0 & off & compartido \\
+          S1 & off & compartido \\
+          S2 & on & compartido \\
+          S3 & off & separados \\
+          \bottomrule
+        \end{tabular}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Resultados}
+  \centering
+  \begin{tabular}{c c c c c}
+    \toprule
+    \textbf{Esc.} & \textbf{PIP} & \textbf{Mutex} & \textbf{Reinicios} & \textbf{Bloqueo (ms)} \\
+    \midrule
+    S0 & off & compartido & 0 & 17,0 \\
+    S1 & off & compartido & 3 & $\geq$125,0 \\
+    S2 & on & compartido & 0 & 5,0 \\
+    S3 & off & separados & 0 & 3,0 \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.3cm}
+  \begin{itemize}
+    \item S1: el bloqueo supera el plazo de 125~ms.
+    \item S2: la herencia acota el bloqueo a 5~ms.
+    \item S3: sin mutex compartido, el bloqueo es de 3~ms.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Predicción analítica}
+  \begin{itemize}
+    \item La espera de \texttt{bc\_dist} se modela con una recurrencia de tiempo de respuesta.
+    \item El umbral de carga de \texttt{med\_3} queda entre 79 y 80~ms.
+    \item Con 79~ms no hay reinicio; con 80~ms, sí.
+    \item La predicción se calculó antes de simular y se verificó después.
+  \end{itemize}
+  \begin{block}{Implicación}
+    El fallo no es aleatorio: es una función de la carga, y la frontera se puede calcular.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Cómo se solucionó}
+  \begin{itemize}
+    \item Traza a bordo y réplica de laboratorio: diagnóstico en menos de 18 horas.
+    \item Corrección: habilitar la herencia de prioridad en \texttt{semMCreate}.
+    \item La opción era global para todos los semáforos de \texttt{selectLib()}.
+    \item Wind River analizó el impacto y el equipo lo verificó con pruebas.
+  \end{itemize}
+  \begin{block}{Resultado}
+    S2: 0 reinicios y 5~ms de bloqueo. S3: 0 reinicios y 3~ms.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Discusión}
+  \begin{block}{H1. Causa}
+    La causa raíz es una inversión no acotada por configuración, no un fallo del planificador.
+  \end{block}
+  \begin{block}{H2. Manifestación}
+    El incumplimiento del ciclo de 125~ms y el reset dependen de la carga de tareas medias.
+  \end{block}
+  \begin{block}{H3. Corrección}
+    La herencia acota el bloqueo y elimina los reinicios; el control S3 confirma la causalidad.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Lecciones}
+  \begin{enumerate}
+    \item La corrección temporal es una propiedad de configuración.
+    \item El peor caso de carga importa, y tiene umbral.
+    \item La observabilidad es parte del diseño.
+    \item La recuperación no es corrección.
+    \item Los valores por defecto del RTOS son decisiones de diseño.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Conclusiones}
+  \begin{itemize}
+    \item RQ1: mutex de \texttt{select()} sin herencia, carga de tareas medias y pruebas de ``mejor caso''.
+    \item RQ2: bloqueo de \texttt{bc\_dist} superior a 125~ms y reset del watchdog.
+    \item RQ3: herencia de prioridad; bloqueo de 125~ms a 5~ms y cero reinicios.
+    \item La lección general: auditar la configuración y la observabilidad, no solo el algoritmo.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \centering
+  \Huge Gracias
+  \vspace{0.5cm}
+  \normalsize
+  Preguntas y comentarios
+\end{frame}
+
+\end{document}

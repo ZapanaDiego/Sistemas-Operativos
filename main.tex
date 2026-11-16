@@ -63,9 +63,7 @@
     {\large\bfseries\color{lasalleblue} Carrera Profesional de Ingeniería de Software\par}
     \vfill
     {\color{lasalleblue}\rule{\textwidth}{1.8pt}}\\[0.3cm]
-    {\Large\bfseries\color{lasalledark} Inversión de prioridades en el RTOS\\ de Mars Pathfinder\par}
-    \vspace{0.2cm}
-    {\large\bfseries\color{lasalleblue} Por qué falló, cómo falló y cómo se corrigió\par}
+    {\Large\bfseries\color{lasalledark} Sistemas de tiempo real (RTOS):\\ análisis técnico de la inversión\\ de prioridades en Mars Pathfinder\par}
     \vspace{0.3cm}
     {\large\bfseries\color{lasalleblue} Trabajo Final de Sistemas Operativos\par}
     \vspace{0.3cm}
@@ -97,7 +95,7 @@
 % ARTÍCULO CIENTÍFICO IEEE (DOS COLUMNAS)
 % ==============================================================================
 
-\title{Inversión de prioridades en el RTOS de Mars Pathfinder:\\ por qué falló, cómo falló y cómo se corrigió}
+\title{Sistemas de tiempo real (RTOS):\\ análisis técnico de la inversión de prioridades en Mars Pathfinder}
 
 \maketitle
 
@@ -105,11 +103,11 @@
 % RESUMEN Y PALABRAS CLAVE
 % =========================================================================
 \begin{abstract}
-Mars Pathfinder aterrizó en Marte el 4 de julio de 1997 y desplegó el rover Sojourner. Días después, el ordenador de vuelo del módulo de aterrizaje comenzó a reiniciarse. Este artículo reconstruye el caso con fuentes primarias y con un modelo determinista en C11 y ensamblador x86-64. El fallo fue una inversión de prioridades no acotada en el mutex interno de \texttt{select()}, creado sin herencia de prioridad y agravado por una carga de tareas medias superior a la prevista. Con la herencia desactivada, el modelo reproduce la secuencia de reinicios: el bloqueo de \texttt{bc\_dist} supera los 125~ms y el watchdog reinicia el sistema. Con la herencia activada, el bloqueo baja a 5~ms y no hay reinicios; un control sin mutex compartido confirma la causa. Un cálculo analítico de tiempo de respuesta predice el umbral de carga entre 79 y 80~ms de peor tiempo de ejecución para la tarea media, y la simulación lo confirma. La conclusión es que la corrección temporal depende de la configuración de los mecanismos de sincronización y de la observabilidad, no solo del algoritmo de planificación.
+Mars Pathfinder aterrizó en Marte el 4 de julio de 1997 y desplegó el rover Sojourner. Días después, el ordenador de vuelo del módulo de aterrizaje comenzó a reiniciarse de forma intermitente. El objetivo de este artículo es reconstruir, con evidencia primaria y un modelo determinista, por qué falló el RTOS, cómo se manifestó y cómo se corrigió. Para ello se combinan las cuentas del responsable del software de vuelo con un modelo en C11 y ensamblador x86-64 que reproduce las tareas, el mutex de \texttt{select()}, el ciclo de bus de 125~ms y el watchdog. El fallo fue una inversión de prioridades no acotada: el mutex se creó sin herencia de prioridad y la carga de tareas medias impidió que la tarea de baja prioridad lo liberara. Con la herencia desactivada, el bloqueo de \texttt{bc\_dist} supera los 125~ms y el sistema se reinicia tres veces; con la herencia activada, el bloqueo baja a 5~ms y no hay reinicios. Un control sin mutex compartido reduce el bloqueo a 3~ms y confirma la causa. Un cálculo analítico de tiempo de respuesta predice el umbral de carga entre 79 y 80~ms, y la simulación lo verifica. La conclusión es que la corrección temporal depende de la configuración de los mecanismos de sincronización y de la observabilidad, no solo del algoritmo de planificación.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Sistemas operativos de tiempo real, inversión de prioridades, herencia de prioridad, Mars Pathfinder, VxWorks, watchdog.
+Planificación de CPU, inversión de prioridades, herencia de prioridad, mutex, Mars Pathfinder, VxWorks.
 \end{IEEEkeywords}
 
 % =========================================================================
@@ -128,6 +126,8 @@ La evidencia tiene límites. La cuenta más citada es un correo de Reeves, respo
 
 La relevancia del caso no es histórica. En una encuesta a 120 profesionales de sistemas de tiempo real, el 78,4\,\% declaró usar un RTOS o microkernel y el 62,7\,\% combinaba varios sistemas operativos; la planificación por prioridad fija era la política más usada (56,25\,\%), mientras que EDF aparecía en el 16,67\,\% \cite{akesson2022survey}. En un cuestionario sobre esos mismos resultados, los investigadores académicos acertaron el 27\,\%, por debajo del azar (33,3\,\%), y los profesionales de la industria el 35,1\,\% \cite{akesson2022survey}. La clase de fallo que afectó a Pathfinder, un bloqueo no acotado por un recurso compartido, sigue vigente.
 
+El objetivo de este artículo es reconstruir, con evidencia primaria y un modelo determinista, por qué falló el RTOS de Pathfinder, cómo se manifestó en el ciclo de 1553 y cómo se corrigió. La literatura reciente se agrupa en tres frentes: cotas de planificabilidad, mecanismos de acceso y aislamiento, y herramientas de observabilidad y verificación.
+
 Este trabajo se organiza alrededor de tres preguntas de investigación:
 
 \begin{itemize}
@@ -136,7 +136,7 @@ Este trabajo se organiza alrededor de tres preguntas de investigación:
   \item \textbf{RQ3.} ¿Qué corrección se aplicó, por qué ataca la causa y qué evidencia demuestra que funcionó?
 \end{itemize}
 
-Las contribuciones son tres. \textbf{C1:} una reconstrucción causal del caso con una cadena de evidencia que separa fuentes primarias de secundarias. \textbf{C2:} un modelo determinista y reproducible que reproduce el fallo y su contrafactual, y cuyo umbral de carga se predice con un cálculo analítico y se verifica en simulación. \textbf{C3:} lecciones de diseño y verificación para RTOS actuales. La Sección~\ref{sec:marco} presenta el marco teórico y el estado del arte; la Sección~\ref{sec:metodo} describe el método y el modelo; la Sección~\ref{sec:desarrollo} desarrolla el análisis y la discusión; la Sección~\ref{sec:conclusiones} concluye.
+Las contribuciones son tres. \textbf{C1:} una reconstrucción causal del caso con una cadena de evidencia que separa fuentes primarias de secundarias. \textbf{C2:} un modelo determinista y reproducible que reproduce el fallo y su contrafactual, y cuyo umbral de carga se predice con un cálculo analítico y se verifica en simulación. \textbf{C3:} lecciones de diseño y verificación para RTOS actuales. La Sección~\ref{sec:marco} presenta el marco teórico y el estado del arte; la Sección~\ref{sec:metodo} describe el método y el modelo; la Sección~\ref{sec:desarrollo} desarrolla el análisis; la Sección~\ref{sec:discusion} contrasta las hipótesis con la literatura; la Sección~\ref{sec:conclusiones} concluye.
 
 % =========================================================================
 % II. MARCO TEÓRICO Y ESTADO DEL ARTE
@@ -164,11 +164,32 @@ La inversión requiere tres condiciones: una tarea de alta prioridad, una de baj
 
 \subsection{Estado del arte 2020--2025}
 
-La literatura reciente se agrupa en tres bloques. El primero es el análisis de planificabilidad y la gestión de recursos. Minaeva y Hanzálek muestran que la representación del problema determina la complejidad de la planificación time-triggered \cite{minaeva2021survey}. Guasque et al. proponen dos cotas basadas en la \emph{demand bound function} para prioridades dinámicas con contención, y el asignador que considera la interferencia es el más preciso \cite{guasque2022schedulability}. He et al. recuperan, con una asignación ``tipo escalera'', hasta un 48,3\,\% más de recursos que la asignación rectangular del \emph{federated scheduling}, sin romper las garantías duras \cite{he2024resource}. Salman et al. estudian tareas elásticas bajo reservas en multiprocesador y concluyen que ningún método domina en el peor caso \cite{salman2022multiprocessor}.
+La literatura reciente se agrupa en tres bloques. La Tabla~\ref{tab:corpus} resume la composición del corpus: diez artículos, cinco revistas y ocho fuentes Q1. El primero es el análisis de planificabilidad y la gestión de recursos. Minaeva y Hanzálek muestran que la representación del problema determina la complejidad de la planificación time-triggered \cite{minaeva2021survey}. Guasque et al. proponen dos cotas basadas en la \emph{demand bound function} para prioridades dinámicas con contención, y el asignador que considera la interferencia es el más preciso \cite{guasque2022schedulability}. He et al. recuperan, con una asignación ``tipo escalera'', hasta un 48,3\,\% más de recursos que la asignación rectangular del \emph{federated scheduling}, sin romper las garantías duras \cite{he2024resource}. Salman et al. estudian tareas elásticas bajo reservas en multiprocesador y concluyen que ningún método domina en el peor caso \cite{salman2022multiprocessor}. En conjunto, estos trabajos optimizan cotas y recursos, pero no reconstruyen un fallo histórico completo.
 
-El segundo bloque son los mecanismos del sistema operativo. ReTiF ofrece una API declarativa para que aplicaciones sin privilegios accedan al scheduling de un POSIX; su mediación añade unos 12~$\mu$s en Intel y 50~$\mu$s en ARM, y el framework no implementa análisis de bloqueo \cite{serra2021retif}. Dong et al. construyen RTRG-RPC sobre TrustZone y descomponen su tiempo de respuesta en cinco términos \cite{dong2020build}. Manjunath y Baunach verifican código RTOS de bajo nivel y detectan dependencias de sincronización fallidas y carreras en el cambio de contexto \cite{manjunath2024framework}.
+El segundo bloque son los mecanismos del sistema operativo. ReTiF ofrece una API declarativa para que aplicaciones sin privilegios accedan al scheduling de un POSIX; su mediación añade unos 12~$\mu$s en Intel y 50~$\mu$s en ARM, y el framework no implementa análisis de bloqueo \cite{serra2021retif}. Dong et al. construyen RTRG-RPC sobre TrustZone y descomponen su tiempo de respuesta en cinco términos \cite{dong2020build}. Manjunath y Baunach verifican código RTOS de bajo nivel y detectan dependencias de sincronización fallidas y carreras en el cambio de contexto \cite{manjunath2024framework}. Los mecanismos existen, pero su configuración por defecto sigue siendo un punto ciego.
 
-El tercer bloque es la observabilidad, la plataforma y la práctica. Timerlat, integrado en Linux desde la versión 5.17, mide por separado la latencia de IRQ, de hilo y de usuario, y señala la causa probable de un pico; con PREEMPT\_RT y aislamiento de núcleos reduce la latencia máxima de decenas de milisegundos a 58~$\mu$s \cite{deoliveira2025timerlat}. Farina et al. muestran que la interferencia de memoria se detecta con la ocupación de la cola de lecturas y se regula con MBA, aunque la relación entre el retardo configurado y el ancho de banda efectivo no es lineal \cite{farina2023enabling}. Akesson et al. completan el bloque con la práctica industrial: combinación de sistemas operativos, prioridad fija y planificación cíclica \cite{akesson2022survey}.
+El tercer bloque es la observabilidad, la plataforma y la práctica. Timerlat, integrado en Linux desde la versión 5.17, mide por separado la latencia de IRQ, de hilo y de usuario, y señala la causa probable de un pico; con PREEMPT\_RT y aislamiento de núcleos reduce la latencia máxima de decenas de milisegundos a 58~$\mu$s \cite{deoliveira2025timerlat}. Farina et al. muestran que la interferencia de memoria se detecta con la ocupación de la cola de lecturas y se regula con MBA, aunque la relación entre el retardo configurado y el ancho de banda efectivo no es lineal \cite{farina2023enabling}. Akesson et al. completan el bloque con la práctica industrial: combinación de sistemas operativos, prioridad fija y planificación cíclica \cite{akesson2022survey}. La observabilidad y la práctica industrial completan el panorama: el problema no es solo algorítmico.
+
+\begin{table}[t]
+\caption{Composición del corpus de diez artículos (2020--2025).}
+\label{tab:corpus}
+\centering
+\footnotesize
+\begin{tabular}{l c l c}
+\toprule
+\textbf{Año} & \textbf{Art.} & \textbf{Revista} & \textbf{Art.} \\
+\midrule
+2020 & 1 & Journal of Systems Architecture & 5 \\
+2021 & 1 & Real-Time Systems & 2 \\
+2022 & 4 & ACM Computing Surveys & 1 \\
+2023 & 1 & IEEE Transactions on Computers & 1 \\
+2024 & 2 & The Journal of Supercomputing & 1 \\
+2025 & 1 & & \\
+\midrule
+\textbf{Total} & \textbf{10} & \textbf{Cuartil} & \textbf{8 Q1 / 2 Q2} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Síntesis}
 
@@ -183,6 +204,10 @@ El corpus se concentra en cotas más ajustadas, mecanismos de acceso y aislamien
 \subsection{Diseño del estudio}
 
 Se adoptó un estudio de caso instrumental con una componente experimental computacional. La unidad de análisis es el conjunto de tareas del software de vuelo durante el ciclo de bus de 125~ms. El estudio combina tres fuentes: documentos primarios del caso, literatura técnica sobre tiempo real y un modelo determinista del mecanismo. El modelo no es una emulación de VxWorks: es una reconstrucción propia, escrita en C11 y ensamblador x86-64, que reproduce las relaciones causales relevantes con tiempos simulados. Su validez se apoya en tres comprobaciones independientes: la coincidencia con la secuencia documentada, un cálculo analítico del bloqueo y un conjunto de pruebas de robustez.
+
+\subsection{Estrategia de revisión}
+
+La revisión se planteó como una revisión narrativa crítica con criterios sistemáticos. La búsqueda principal se realizó en Scopus; Consensus se evaluó como guía complementaria, pero la selección final se validó en Scopus porque permite exportar metadatos, DOI y EID. La cadena combinó los términos \texttt{real-time operating system} o \texttt{RTOS}, \texttt{priority inversion}, \texttt{priority inheritance} o \texttt{mutex}, y \texttt{scheduling}, con el límite temporal 2020--2025. Se incluyeron artículos arbitrados, en inglés, con texto completo y publicados en revistas Q1 o Q2; se excluyeron los no arbitrados, los duplicados y los que no abordaban planificación, sincronización o aislamiento en tiempo real. La selección final fue de diez artículos, sistematizados en una hoja de cálculo con título, resumen, palabras clave, método, resultados, DOI y cuartil. Ocho registros provienen de la exportación de Scopus y dos se verificaron por DOI. La matriz permite reconstruir la decisión de inclusión y se conserva junto al corpus.
 
 \subsection{Fuentes y cadena de evidencia}
 
@@ -263,7 +288,7 @@ Las limitaciones son explícitas. El modelo no es VxWorks, no usa su código ni 
 % =========================================================================
 % IV. DESARROLLO Y DISCUSIÓN
 % =========================================================================
-\section{Desarrollo y discusión}
+\section{Desarrollo}
 \label{sec:desarrollo}
 
 \subsection{Por qué falló}
@@ -465,7 +490,46 @@ El alcance de la confirmación es limitado. El modelo no demuestra que VxWorks s
 En conjunto, las lecciones dibujan una cadena de configuración: la política define las prioridades, la configuración del mutex define el bloqueo, la carga define si el bloqueo se manifiesta y la observabilidad define si se puede diagnosticar. Pathfinder falló en el segundo eslabón y no tenía una forma sistemática de auditar el primero.
 
 % =========================================================================
-% V. CONCLUSIONES
+% V. DISCUSIÓN
+% =========================================================================
+\section{Discusión}
+\label{sec:discusion}
+
+\subsection{H1. La causa raíz es una inversión de prioridades no acotada}
+\label{sec:h1}
+
+La primera hipótesis sostiene que la causa raíz fue una inversión de prioridades no acotada, habilitada por la configuración del mutex, y no un error del planificador. Sha et al. formalizan el problema y demuestran que, sin herencia, el bloqueo de una tarea alta puede incluir la interferencia de todas las tareas intermedias; con herencia, queda acotado por la sección crítica \cite{sha1990priority}. El caso de Pathfinder es una instancia empírica de esa predicción: el planificador de VxWorks ejecutaba siempre la tarea lista de mayor prioridad y el fallo apareció en una primitiva de sincronización. La coincidencia con la teoría desplaza la explicación desde el algoritmo hacia la configuración. Dong et al. muestran que el mismo problema reaparece en la frontera entre un RTOS y un GPOS y proponen un \emph{priority-swapping} para acotarlo \cite{dong2020build}. Su solución no es idéntica a la herencia, pero comparte el principio: la tarea que bloquea recibe temporalmente la prioridad de la bloqueada. Esto sugiere que la inversión no es un accidente de un RTOS antiguo, sino una propiedad estructural de los sistemas con recursos compartidos y prioridades. ReTiF añade otra pieza: el acceso a la planificación es un recurso mediado y configurable \cite{serra2021retif}. Sin embargo, su foco está en la admisión y el control de acceso, no en las opciones de sincronización. En Pathfinder la mediación existía, pero la herencia del mutex estaba desactivada. La diferencia es relevante: una auditoría que solo revise prioridades y cuotas de CPU no detectaría el problema. Brau modela un caso análogo y ensaya PCP como contrafactual \cite{brau2017integration}; su ejercicio no es la corrección real, pero muestra que la elección del protocolo es una decisión de diseño separable de la carga.
+
+La traza respalda esa lectura. \texttt{bc\_sched} se activó en el límite de 625~ms, comprobó que \texttt{bc\_dist} no había terminado y ordenó el reset; no hubo un error de despacho ni una tarea de mayor prioridad postergada. El planificador cumplió su contrato. Lo que falló fue la hipótesis de bloqueo acotado: el mutex no ofrecía herencia y la tarea baja no podía avanzar. Esa distinción es importante para la práctica, porque un diagnóstico centrado en el planificador habría llevado a ajustar prioridades, no a revisar la configuración del mutex.
+
+La inversión requirió tres condiciones: una tarea alta, una baja que poseía el recurso y tareas intermedias que llenaran la ventana. El modelo las reproduce y muestra que la tercera es la que convierte una espera breve en un bloqueo de 125~ms. Sin tareas medias, la inversión existe pero no rompe el plazo; por eso el caso no es un fallo permanente en cualquier carga, sino un fallo dependiente de la carga. Esa condición conecta la hipótesis H1 con la H2.
+
+La hipótesis se confirma con un matiz: la causa no es solo la ausencia de herencia, sino la ausencia de una auditoría que conecte la política de planificación con la configuración de los mecanismos de sincronización. Esa es la lección que el caso aporta a la literatura reciente y la razón por la que el análisis de planificabilidad debe incluir el bloqueo, no solo la utilización.
+
+\subsection{H2. El fallo se manifiesta como incumplimiento del ciclo de 125~ms}
+\label{sec:h2}
+
+La segunda hipótesis sostiene que el fallo se manifestó como un incumplimiento del ciclo de 125~ms y un reset del watchdog, y que dependía de la carga de tareas medias. Akesson et al. muestran que la práctica industrial combina RTOS, prioridad fija y planificación cíclica, y que la predictibilidad temporal no es el único criterio de diseño \cite{akesson2022survey}. Ese dato sitúa el caso en un contexto actual: la mayoría de los sistemas no usa EDF ni análisis sofisticados, sino prioridad fija y temporizadores. En ese contexto, un mutex mal configurado puede pasar inadvertido. Guasque et al. cuantifican cómo la contención cambia las cotas de planificabilidad \cite{guasque2022schedulability}; en Pathfinder la contención es un mutex, no memoria compartida, pero la lógica es la misma: un análisis que ignora el bloqueo sobreestima la capacidad del sistema. He et al. muestran que reservar para el peor caso desperdicia recursos y que una asignación más fina recupera hasta un 48,3\,\% \cite{he2024resource}; el caso ilustra el extremo opuesto: no reservar para el peor caso cuesta tres reinicios. Timerlat muestra que la latencia se compone de IRQ, hilo y usuario, y que sin esa descomposición el diagnóstico es ciego \cite{deoliveira2025timerlat}. La traza de Pathfinder es un antecedente de esa idea: el equipo pudo aislar la interacción \texttt{pipe()}/\texttt{select()} en menos de 18 horas porque tenía instrumentación.
+
+La intermitencia observada en Marte se explica por esa función. El reinicio no dependía de un instante fijo, sino de que la espera de \texttt{bc\_dist} superara 119,9~ms. Con \texttt{med\_3} en 75~ms, la espera era de 115~ms y no había reinicio; con 80~ms, era de 123~ms y sí lo había. Esa frontera es la que separa un sistema que funciona de uno que se reinicia, y es la razón por la que las pruebas de ``mejor caso'' no podían revelar el fallo. El modelo no solo reproduce el fallo: predice dónde está la frontera.
+
+El watchdog merece una distinción. Como mecanismo de recuperación, funcionó: liberó el mutex, despertó a las tareas y permitió que el sistema siguiera operando. Como mecanismo de corrección, no funcionó: el fallo se repitió en cada ciclo en que se cumplió la condición. Dong et al. proponen un mecanismo que previene la inversión en la frontera RTOS--GPOS \cite{dong2020build}; la diferencia es la misma que separa la recuperación de la corrección. Un watchdog es una red de seguridad, no un sustituto del análisis de bloqueo.
+
+La implicación práctica es que la carga de prueba debe incluir el peor caso documentado y un margen por encima. Akesson et al. muestran que la industria reconoce la importancia de la predictibilidad temporal, pero no la convierte en el único criterio \cite{akesson2022survey}; el caso recuerda que la carga es un parámetro de diseño, no un detalle de operación. La implicación para la investigación es que los modelos de planificabilidad deben incluir el bloqueo y la carga, y no solo la utilización media.
+
+\subsection{H3. La herencia de prioridad acota el bloqueo y elimina los reinicios}
+\label{sec:h3}
+
+La tercera hipótesis sostiene que la herencia de prioridad acota el bloqueo y elimina los reinicios, y que el control sin mutex compartido confirma la causalidad. Sha et al. demuestran que PIP acota el bloqueo por la sección crítica \cite{sha1990priority}; el modelo mide 5~ms, dentro del límite de 6~ms que se deriva de la sección crítica de \texttt{ASI/MET} y de \texttt{bc\_dist}. La coincidencia entre la cota teórica y la medida experimental es el argumento más fuerte a favor de la hipótesis. Dong et al. proponen \emph{priority-swapping} en lugar de PIP para una frontera RTOS--GPOS \cite{dong2020build}; el principio es el mismo, pero el mecanismo se adapta al contenedor del GPOS. Eso sugiere que la herencia no es la única solución, pero sí la mínima para un mutex interno. Manjunath y Baunach muestran que la verificación de código de bajo nivel puede detectar dependencias de sincronización fallidas \cite{manjunath2024framework}; su enfoque es complementario: la herencia corrige el comportamiento, la verificación audita el código. Farina et al. muestran que el aislamiento de memoria se puede regular con RDT/MBA \cite{farina2023enabling}; es otra capa de aislamiento, no un sustituto de PIP. Salman et al. estudian reservas elásticas \cite{salman2022multiprocessor}; las reservas son otra forma de acotar la interferencia, pero no resuelven la inversión dentro de un mutex.
+
+La corrección tuvo cuatro riesgos que el modelo no captura: el cambio afectaba a todos los semáforos de \texttt{selectLib()}, podía alterar el comportamiento de otros dispositivos, podía degradar el rendimiento y podía interactuar con el propio \texttt{select()}. Reeves documenta que Wind River analizó los dos últimos y que el equipo verificó los dos primeros con análisis y pruebas \cite{reeves1999priority}. Esa asimetría es una lección: una corrección de una línea puede tener un alcance global y exige tanta validación como el fallo que corrige.
+
+Brau ensaya PCP como contrafactual \cite{brau2017integration}; PCP también acota el bloqueo, pero requiere un techo estático por recurso y un análisis previo. Para Pathfinder, PIP era la corrección mínima porque el mutex ya existía y la opción ya estaba disponible; no hacía falta rediseñar el protocolo. Esa economía de la corrección es relevante para la práctica: la solución menos invasiva puede ser la más adecuada si ataca la causa.
+
+El control S3 es el argumento causal más limpio. Si el fallo dependiera de la carga, S3 también fallaría; si dependiera del mutex compartido, S3 no fallaría. S3 no falla y el bloqueo cae a 3~ms, que es la sección crítica propia de \texttt{bc\_dist}. Esa comparación aísla la variable y descarta las explicaciones alternativas. La hipótesis se confirma, y con ella la tesis del artículo: la corrección temporal es una propiedad de configuración y de observabilidad, no solo del algoritmo de planificación.
+
+% =========================================================================
+% VI. CONCLUSIONES
 % =========================================================================
 \section{Conclusiones}
 \label{sec:conclusiones}
