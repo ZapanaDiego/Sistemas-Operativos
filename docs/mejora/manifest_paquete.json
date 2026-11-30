@@ -1,0 +1,327 @@
+[
+  {
+    "archivo": "IEEEtran.bst",
+    "sha256": "314f0ece704568faf827011bac498650691b2b5ee06320720830e782416d5a5f",
+    "bytes": 57748
+  },
+  {
+    "archivo": "IEEEtran.cls",
+    "sha256": "da751920a317ed318b7b5cd7fa585a6cc7d28502d457856382e9be24b10a3bd7",
+    "bytes": 281957
+  },
+  {
+    "archivo": "Makefile",
+    "sha256": "1e0947fe5d4ff977a6ae93f862b3f33e0b34880b91298a36124592ce594ac44c",
+    "bytes": 724
+  },
+  {
+    "archivo": "build.sh",
+    "sha256": "3c7afec85786397e6ecb025a33185b32d31b7d8a38d9692a20610d2f1b78bd38",
+    "bytes": 840
+  },
+  {
+    "archivo": "docs/mejora/EVIDENCIA_DOCUMENTAL.md",
+    "sha256": "4af0cd64aaeca16b29be9d5f21642c21335540d5cd50fe8dca34fd2f6febdeac",
+    "bytes": 3361
+  },
+  {
+    "archivo": "docs/mejora/METRICAS_Y_PARAMETROS.md",
+    "sha256": "c90698b37184658868863425e0043fdfd01b89838e7107870fdfcf197bff7485",
+    "bytes": 2398
+  },
+  {
+    "archivo": "docs/mejora/REPRODUCCION.md",
+    "sha256": "3505eaae70fa92b3ac063ef774116b1e43deffec63ff6818c2f95819d8aa778a",
+    "bytes": 1943
+  },
+  {
+    "archivo": "docs/rtos/cpu.tex",
+    "sha256": "61adb0117d8e0247e9ca5244f3f0aba64ae1be114a34aa0166687606940d970d",
+    "bytes": 937
+  },
+  {
+    "archivo": "docs/rtos/escenarios.tex",
+    "sha256": "dd032e1ffbdea3055c3b020fa304cdb9a336df8ffbb2beaa242aafabc347f04a",
+    "bytes": 130
+  },
+  {
+    "archivo": "docs/rtos/fases.tex",
+    "sha256": "e16239cd02e86d489a5edb31d0ccef803aadba2cac08df852e893a12d1289313",
+    "bytes": 173
+  },
+  {
+    "archivo": "docs/rtos/frontera.tex",
+    "sha256": "d56696792e93e5f0f36109da9ff6e40d9bc33d634607e39c38d65278b21014a5",
+    "bytes": 118
+  },
+  {
+    "archivo": "docs/rtos/literatura.tex",
+    "sha256": "682b33a3dbfc98b4be92b7269d391f772c8f4b67e2e590b9837c534b8be6e59f",
+    "bytes": 2627
+  },
+  {
+    "archivo": "docs/rtos/parametros.tex",
+    "sha256": "02d4d3e1d74136bad5af7084f1ffe8e34d5d6a74c7de93d0652596d769fd55b6",
+    "bytes": 293
+  },
+  {
+    "archivo": "docs/rtos/s1.csv",
+    "sha256": "132bb2ab6a34935e28ce532d628cdd71a30037247c8bf6e18b7ff0c60b47b82a",
+    "bytes": 267
+  },
+  {
+    "archivo": "docs/rtos/s2.csv",
+    "sha256": "7448710820aa5b502078e207e48f32fda85d0826310676ec142a5dcf825ca285",
+    "bytes": 223
+  },
+  {
+    "archivo": "docs/rtos/secuencia.tex",
+    "sha256": "eb2665e29baa562f1223bdcf73e1955348ea7a65ac85f793d6c3e2a96644a833",
+    "bytes": 184
+  },
+  {
+    "archivo": "entornoRTOS/Makefile",
+    "sha256": "56da978ebb11a840356bcd52865c31381299a15b3e8e98b0bb77f4c4a3364c25",
+    "bytes": 2114
+  },
+  {
+    "archivo": "entornoRTOS/README.md",
+    "sha256": "5456208061bfbc5c714a44423bb903d51ae271a8da252135ef3874c21d250f7e",
+    "bytes": 3948
+  },
+  {
+    "archivo": "entornoRTOS/include/bus1553.h",
+    "sha256": "21c59201af59a7195060e887b47d617368b2c8e3dc1af5dbe694ccb0c3502cef",
+    "bytes": 352
+  },
+  {
+    "archivo": "entornoRTOS/include/config.h",
+    "sha256": "1d3b6eafe69c9faee93ccc173e11afcd5b95e5fa6b65e194de1b2ecd9f9d9574",
+    "bytes": 1301
+  },
+  {
+    "archivo": "entornoRTOS/include/flight_sw.h",
+    "sha256": "158b948334e29f30a5731bf0bca4955c74d1e46d2f6ebdbfd4e23ac2afd4a725",
+    "bytes": 466
+  },
+  {
+    "archivo": "entornoRTOS/include/pipe.h",
+    "sha256": "a35511759b01fe6e24637f0d4b827e4b305e75bf8ed798b849649c00d3dd4aed",
+    "bytes": 906
+  },
+  {
+    "archivo": "entornoRTOS/include/rtos.h",
+    "sha256": "044d09836d193a31fbaeeafe195b43670b8b6fb603a89e60d7996287ea81b48d",
+    "bytes": 1132
+  },
+  {
+    "archivo": "entornoRTOS/include/scenario.h",
+    "sha256": "71dee05877e805b88c9c6b29b0e5ef32d9f4cf42b43f0a640c4bbea81df34f8e",
+    "bytes": 324
+  },
+  {
+    "archivo": "entornoRTOS/include/sem.h",
+    "sha256": "762ac14101fdd36bd0aabf5c37965f7dcd14c27aaeb9ad02da8a8e16c9f90dba",
+    "bytes": 596
+  },
+  {
+    "archivo": "entornoRTOS/include/trace.h",
+    "sha256": "0071d1a7ad1798c2cc362076010479f23b76805e39d3f8105c4c46919d340207",
+    "bytes": 695
+  },
+  {
+    "archivo": "entornoRTOS/include/vxworks_like.h",
+    "sha256": "43d47a98219458044afc553e199d849a81b41197d1a59ce8193a800918fe9d7d",
+    "bytes": 810
+  },
+  {
+    "archivo": "entornoRTOS/resultados/README.md",
+    "sha256": "9b6bb35af39813c0ba8013934f9c09ab5c635dd24dd7e79de20a5dfa9e06f7f3",
+    "bytes": 17533
+  },
+  {
+    "archivo": "entornoRTOS/resultados/barrido_v2.csv",
+    "sha256": "c2484daefa78510c3869d7ddbc4f0717d972a93207319a99c6ca9cbd5624dd0b",
+    "bytes": 1280
+  },
+  {
+    "archivo": "entornoRTOS/resultados/escenarios.csv",
+    "sha256": "a7bd4c61c4d76728b99c34fd7fbc5fd1bd4c4b8a552856dafdac05fb23af41c2",
+    "bytes": 151
+  },
+  {
+    "archivo": "entornoRTOS/resultados/limite_plazo.csv",
+    "sha256": "56138ebc54e9b7e1cd57869cb83fae815f7c852f6d2acabc244d084c9d0ec7e9",
+    "bytes": 420
+  },
+  {
+    "archivo": "entornoRTOS/resultados/resumen_sensibilidad.csv",
+    "sha256": "11d45ac7abf789ba86bebebf40c323c79ae85b582c4be05d8db98e34dc0b3961",
+    "bytes": 110
+  },
+  {
+    "archivo": "entornoRTOS/resultados/robustez_horizonte.csv",
+    "sha256": "38e072c0e6ba16e84cdea7b0047e748145655f29622c07d359b2e5a53747e5e0",
+    "bytes": 424
+  },
+  {
+    "archivo": "entornoRTOS/resultados/robustez_paso.csv",
+    "sha256": "b68df8663f4d9c69b1238c9884d00a6ca31d06089cd25248b01c943a0f8ea459",
+    "bytes": 2650
+  },
+  {
+    "archivo": "entornoRTOS/resultados/robustez_sensibilidad.csv",
+    "sha256": "cb58f48986dc54c373e6bdb150e87fbfdb0653d5cf61878e9658a88f36db4748",
+    "bytes": 4291
+  },
+  {
+    "archivo": "entornoRTOS/resultados/sensibilidad.csv",
+    "sha256": "a21458269ab9531dbad9c1c2143922c29ff22b2849be195a474ca20c6387bd1e",
+    "bytes": 7607
+  },
+  {
+    "archivo": "entornoRTOS/resultados/trabajos.csv",
+    "sha256": "b829515b5bddad7df7bc558322cf0499d9bca3be35be51ab5e8081583d878cb5",
+    "bytes": 4406
+  },
+  {
+    "archivo": "entornoRTOS/src/bus1553.c",
+    "sha256": "57d9b3c74dac7208af4514479afec4eb81ef507a71315cf27f601c283d4b8e91",
+    "bytes": 553
+  },
+  {
+    "archivo": "entornoRTOS/src/flight_sw.c",
+    "sha256": "2de1a628bfc7fb672967e1930f8834db21161f6d8a948308cdd3676bb58347d1",
+    "bytes": 3199
+  },
+  {
+    "archivo": "entornoRTOS/src/main.c",
+    "sha256": "909ee20313e8f773d2835bdcd3caab4d19e85c061f27b0faa31449f6fe6c21d6",
+    "bytes": 3458
+  },
+  {
+    "archivo": "entornoRTOS/src/pipe.c",
+    "sha256": "bbef80a3e839c388ec4497c318b03d4079dd0eebbb29baf9308d00fd6ca5dc71",
+    "bytes": 2976
+  },
+  {
+    "archivo": "entornoRTOS/src/rtos.c",
+    "sha256": "2a96d117e00ed737707aa7954b0da444fce21477b6052f20e63ff2003b41d6f3",
+    "bytes": 6735
+  },
+  {
+    "archivo": "entornoRTOS/src/scenario.c",
+    "sha256": "7edb18ad824dae1782921bfa61b51d16261a673866891adbcd0e1d8e7376bb2b",
+    "bytes": 2511
+  },
+  {
+    "archivo": "entornoRTOS/src/sem.c",
+    "sha256": "f3dac9dda916d19954c7628ffa2458130c5e7848915ea46c9f0f674c5ea56d42",
+    "bytes": 6072
+  },
+  {
+    "archivo": "entornoRTOS/src/switch.S",
+    "sha256": "bc003cc1e67cc8955834ce4ff84ab9879aa46273eb580867eb248b84c6473906",
+    "bytes": 782
+  },
+  {
+    "archivo": "entornoRTOS/src/trace.c",
+    "sha256": "9d179498ca2967a79a6ebe2c1ba2e132b6800e5d35fb5d05d7b92aae5c0993f2",
+    "bytes": 13311
+  },
+  {
+    "archivo": "entornoRTOS/tests/analisis_bloqueo.py",
+    "sha256": "54c008adba170242f2e29e8f699975b7f35f83eb49f213e9c205770b144af5e0",
+    "bytes": 2762
+  },
+  {
+    "archivo": "entornoRTOS/tests/barrido_med3.sh",
+    "sha256": "1519bcd5587c1652a465f8aa6deb9d0e618580c7225709cf2e131497feb33ffb",
+    "bytes": 1184
+  },
+  {
+    "archivo": "entornoRTOS/tests/experimentos.py",
+    "sha256": "133f450ed274b4b4c38cb040c00e66250f089cacb589077d6e2a71fd15f4af86",
+    "bytes": 7295
+  },
+  {
+    "archivo": "entornoRTOS/tests/figuras.py",
+    "sha256": "b9a847ec6570a306ad9d3fc6909a25c5c55d109f785e8b65d3483750e35a122e",
+    "bytes": 5012
+  },
+  {
+    "archivo": "entornoRTOS/tests/mutation_test.sh",
+    "sha256": "7dee0c0042cea563553f09b9757a4727f9d82dbcf2ccd79431546a67ccb38af4",
+    "bytes": 4291
+  },
+  {
+    "archivo": "entornoRTOS/tests/resumen_sensibilidad.py",
+    "sha256": "a7c4fcfdaa2eb5bbb5b413bde1998f94e4f393a5c26a9a1e371a61106ba9bc59",
+    "bytes": 1583
+  },
+  {
+    "archivo": "entornoRTOS/tests/robustez.py",
+    "sha256": "2f2fb9d8eb7db1aa8e383cda990683b6011c61b094d7e517d3e8a63fb08453df",
+    "bytes": 2811
+  },
+  {
+    "archivo": "entornoRTOS/tests/test_bus.c",
+    "sha256": "e809b197d51353a4dcf8c5f18e651e9b68c283ef017acaddcdce6aba3b8be479",
+    "bytes": 322
+  },
+  {
+    "archivo": "entornoRTOS/tests/test_context.c",
+    "sha256": "46b2618c9aebd6133ebd9df419ab7fc0885daa01170927c96a0fc6780d5c9030",
+    "bytes": 693
+  },
+  {
+    "archivo": "entornoRTOS/tests/test_determinism.sh",
+    "sha256": "377b36a8667e23f3f197fe6e9b18652f732d4251bd83cbcc3354d96ab3e2653a",
+    "bytes": 453
+  },
+  {
+    "archivo": "entornoRTOS/tests/test_signatures.c",
+    "sha256": "2eca8ac4d626ec3d68bca7f50fa79cee3a5cf372aff437fa090a33fbfb6b272b",
+    "bytes": 1545
+  },
+  {
+    "archivo": "entornoRTOS/tests/validate_traces.py",
+    "sha256": "8a873c27b1a03ed8975db38e9637c15814489bd0da5eb278850b00a354802770",
+    "bytes": 11592
+  },
+  {
+    "archivo": "entornoRTOS/viewer/viewer.html",
+    "sha256": "8d98501d74d28a72912d918373980783f2bd7fc4ed081002b7e51fdb29099187",
+    "bytes": 21473
+  },
+  {
+    "archivo": "img/logoLaSalleUniversidad.png",
+    "sha256": "7601c6ecdddd07b9faedf848aa4e0ca4abefeda07de2ef1d417c5b1d91ca6539",
+    "bytes": 19490
+  },
+  {
+    "archivo": "main.pdf",
+    "sha256": "23ba223c8611bf970fce1de5dde7bce8c8df5ccb513fc94a99e4500638be6369",
+    "bytes": 296619
+  },
+  {
+    "archivo": "main.tex",
+    "sha256": "2fd4562b68b218067c979d874142c58c5f02e742149a8eae44ce59afe0b91a34",
+    "bytes": 73882
+  },
+  {
+    "archivo": "references.bib",
+    "sha256": "7ca89eebf02744a6a0e1e9109db1a6b3e7f4fddc80f1d1b553b24a2770809b02",
+    "bytes": 9221
+  },
+  {
+    "archivo": "slides/presentacion.pdf",
+    "sha256": "610583ed633a1f7f307b0c90d0210fb90c9d52b8d0b39cc160a0b88659b876fc",
+    "bytes": 237485
+  },
+  {
+    "archivo": "slides/presentacion.tex",
+    "sha256": "94807cd85913687ebe4f91a771b3bbe2261c21e27ac1f84e9b51f55c5ceb2a4e",
+    "bytes": 8392
+  }
+]

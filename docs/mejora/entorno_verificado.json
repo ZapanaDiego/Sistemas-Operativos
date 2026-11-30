@@ -1,0 +1,9 @@
+{
+  "fecha": "2026-11-17",
+  "arquitectura": "x86_64",
+  "python": "3.14.10",
+  "compilador": "gcc (GCC) 16.2.1 20260810",
+  "make": "GNU Make 4.4.1",
+  "latex": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux)",
+  "binutils": "GNU objdump (GNU Binutils) 2.47"
+}

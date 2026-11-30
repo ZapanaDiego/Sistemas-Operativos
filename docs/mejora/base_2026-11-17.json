@@ -1,0 +1,242 @@
+[
+  {
+    "archivo": "docs/reproduccion_rtos.zip",
+    "sha256": "bde681c2c44c5a681828a111f5e97c4e1ea8cad67a7cfc95adb381438d4e7e30",
+    "bytes": 177111
+  },
+  {
+    "archivo": "docs/rtos/cpu.tex",
+    "sha256": "61adb0117d8e0247e9ca5244f3f0aba64ae1be114a34aa0166687606940d970d",
+    "bytes": 937
+  },
+  {
+    "archivo": "docs/rtos/escenarios.tex",
+    "sha256": "dd032e1ffbdea3055c3b020fa304cdb9a336df8ffbb2beaa242aafabc347f04a",
+    "bytes": 130
+  },
+  {
+    "archivo": "docs/rtos/fases.tex",
+    "sha256": "e16239cd02e86d489a5edb31d0ccef803aadba2cac08df852e893a12d1289313",
+    "bytes": 173
+  },
+  {
+    "archivo": "docs/rtos/parametros.tex",
+    "sha256": "02d4d3e1d74136bad5af7084f1ffe8e34d5d6a74c7de93d0652596d769fd55b6",
+    "bytes": 293
+  },
+  {
+    "archivo": "docs/rtos/s1.csv",
+    "sha256": "132bb2ab6a34935e28ce532d628cdd71a30037247c8bf6e18b7ff0c60b47b82a",
+    "bytes": 267
+  },
+  {
+    "archivo": "docs/rtos/s2.csv",
+    "sha256": "7448710820aa5b502078e207e48f32fda85d0826310676ec142a5dcf825ca285",
+    "bytes": 223
+  },
+  {
+    "archivo": "docs/rtos/secuencia.tex",
+    "sha256": "eb2665e29baa562f1223bdcf73e1955348ea7a65ac85f793d6c3e2a96644a833",
+    "bytes": 184
+  },
+  {
+    "archivo": "entornoRTOS/include/bus1553.h",
+    "sha256": "21c59201af59a7195060e887b47d617368b2c8e3dc1af5dbe694ccb0c3502cef",
+    "bytes": 352
+  },
+  {
+    "archivo": "entornoRTOS/include/config.h",
+    "sha256": "a91ffaf369352462c13b07ef054b230d1c166469be8f86f606e6435ffb4abc7b",
+    "bytes": 1225
+  },
+  {
+    "archivo": "entornoRTOS/include/flight_sw.h",
+    "sha256": "158b948334e29f30a5731bf0bca4955c74d1e46d2f6ebdbfd4e23ac2afd4a725",
+    "bytes": 466
+  },
+  {
+    "archivo": "entornoRTOS/include/pipe.h",
+    "sha256": "a35511759b01fe6e24637f0d4b827e4b305e75bf8ed798b849649c00d3dd4aed",
+    "bytes": 906
+  },
+  {
+    "archivo": "entornoRTOS/include/rtos.h",
+    "sha256": "044d09836d193a31fbaeeafe195b43670b8b6fb603a89e60d7996287ea81b48d",
+    "bytes": 1132
+  },
+  {
+    "archivo": "entornoRTOS/include/scenario.h",
+    "sha256": "71dee05877e805b88c9c6b29b0e5ef32d9f4cf42b43f0a640c4bbea81df34f8e",
+    "bytes": 324
+  },
+  {
+    "archivo": "entornoRTOS/include/sem.h",
+    "sha256": "762ac14101fdd36bd0aabf5c37965f7dcd14c27aaeb9ad02da8a8e16c9f90dba",
+    "bytes": 596
+  },
+  {
+    "archivo": "entornoRTOS/include/trace.h",
+    "sha256": "0071d1a7ad1798c2cc362076010479f23b76805e39d3f8105c4c46919d340207",
+    "bytes": 695
+  },
+  {
+    "archivo": "entornoRTOS/include/vxworks_like.h",
+    "sha256": "43d47a98219458044afc553e199d849a81b41197d1a59ce8193a800918fe9d7d",
+    "bytes": 810
+  },
+  {
+    "archivo": "entornoRTOS/resultados/analitico_med3.csv",
+    "sha256": "ca4fa05b14bca17830e998dfeafc1d2eca026d105983c627b620114ce40705b3",
+    "bytes": 187
+  },
+  {
+    "archivo": "entornoRTOS/resultados/barrido_med3.csv",
+    "sha256": "d632c472f39514646130695c1a53b6ef1d66a2efe4571b87d600f29d57533552",
+    "bytes": 352
+  },
+  {
+    "archivo": "entornoRTOS/resultados/barrido_v2.csv",
+    "sha256": "c2484daefa78510c3869d7ddbc4f0717d972a93207319a99c6ca9cbd5624dd0b",
+    "bytes": 1280
+  },
+  {
+    "archivo": "entornoRTOS/resultados/escenarios.csv",
+    "sha256": "a7bd4c61c4d76728b99c34fd7fbc5fd1bd4c4b8a552856dafdac05fb23af41c2",
+    "bytes": 151
+  },
+  {
+    "archivo": "entornoRTOS/resultados/limite_plazo.csv",
+    "sha256": "56138ebc54e9b7e1cd57869cb83fae815f7c852f6d2acabc244d084c9d0ec7e9",
+    "bytes": 420
+  },
+  {
+    "archivo": "entornoRTOS/resultados/mutaciones/mutaciones.csv",
+    "sha256": "8a8289dd994bd796002379d688f1491dfa46513dd1eebc9514a5a09d80400232",
+    "bytes": 682
+  },
+  {
+    "archivo": "entornoRTOS/resultados/sensibilidad.csv",
+    "sha256": "a21458269ab9531dbad9c1c2143922c29ff22b2849be195a474ca20c6387bd1e",
+    "bytes": 7607
+  },
+  {
+    "archivo": "entornoRTOS/resultados/test_matrix.csv",
+    "sha256": "39abc16376745ae2f5a79f00f17f927bdb89913dac795a71bf4049f87264c410",
+    "bytes": 1274
+  },
+  {
+    "archivo": "entornoRTOS/resultados/trabajos.csv",
+    "sha256": "b829515b5bddad7df7bc558322cf0499d9bca3be35be51ab5e8081583d878cb5",
+    "bytes": 4406
+  },
+  {
+    "archivo": "entornoRTOS/src/bus1553.c",
+    "sha256": "57d9b3c74dac7208af4514479afec4eb81ef507a71315cf27f601c283d4b8e91",
+    "bytes": 553
+  },
+  {
+    "archivo": "entornoRTOS/src/flight_sw.c",
+    "sha256": "2de1a628bfc7fb672967e1930f8834db21161f6d8a948308cdd3676bb58347d1",
+    "bytes": 3199
+  },
+  {
+    "archivo": "entornoRTOS/src/main.c",
+    "sha256": "d089588dc5476d6ef83902734c31742e29dd1617a6a02e172215e2e25473537f",
+    "bytes": 3252
+  },
+  {
+    "archivo": "entornoRTOS/src/pipe.c",
+    "sha256": "bbef80a3e839c388ec4497c318b03d4079dd0eebbb29baf9308d00fd6ca5dc71",
+    "bytes": 2976
+  },
+  {
+    "archivo": "entornoRTOS/src/rtos.c",
+    "sha256": "4bcab35f26a2e6ed60b0a5e1bcf6ba666518c12d0f7c22a022c4366e8d2e1ae7",
+    "bytes": 6537
+  },
+  {
+    "archivo": "entornoRTOS/src/scenario.c",
+    "sha256": "0f66020ade3629211acbf409dacf076c2b1b4a4903671bb955e8e87206dc5f53",
+    "bytes": 2418
+  },
+  {
+    "archivo": "entornoRTOS/src/sem.c",
+    "sha256": "f3dac9dda916d19954c7628ffa2458130c5e7848915ea46c9f0f674c5ea56d42",
+    "bytes": 6072
+  },
+  {
+    "archivo": "entornoRTOS/src/switch.S",
+    "sha256": "bc003cc1e67cc8955834ce4ff84ab9879aa46273eb580867eb248b84c6473906",
+    "bytes": 782
+  },
+  {
+    "archivo": "entornoRTOS/src/trace.c",
+    "sha256": "b0f05ec77d41e493f0c176642e11efac9d9cc4c2907ce26ff40e6357b762e85d",
+    "bytes": 12923
+  },
+  {
+    "archivo": "entornoRTOS/tests/analisis_bloqueo.py",
+    "sha256": "54c008adba170242f2e29e8f699975b7f35f83eb49f213e9c205770b144af5e0",
+    "bytes": 2762
+  },
+  {
+    "archivo": "entornoRTOS/tests/barrido_med3.sh",
+    "sha256": "1519bcd5587c1652a465f8aa6deb9d0e618580c7225709cf2e131497feb33ffb",
+    "bytes": 1184
+  },
+  {
+    "archivo": "entornoRTOS/tests/experimentos.py",
+    "sha256": "3d4df2a59fcc4cd23b8e7a9c2aaf6a6c28f3591e03f2cbbde39b8d1791c0f1b8",
+    "bytes": 7264
+  },
+  {
+    "archivo": "entornoRTOS/tests/figuras.py",
+    "sha256": "7785a10dcaf7fc27583aad08dd422bb619d25b9d7b0cbc397d9ddb2c0e9bc987",
+    "bytes": 4518
+  },
+  {
+    "archivo": "entornoRTOS/tests/mutation_test.sh",
+    "sha256": "7dee0c0042cea563553f09b9757a4727f9d82dbcf2ccd79431546a67ccb38af4",
+    "bytes": 4291
+  },
+  {
+    "archivo": "entornoRTOS/tests/test_bus.c",
+    "sha256": "e809b197d51353a4dcf8c5f18e651e9b68c283ef017acaddcdce6aba3b8be479",
+    "bytes": 322
+  },
+  {
+    "archivo": "entornoRTOS/tests/test_context.c",
+    "sha256": "46b2618c9aebd6133ebd9df419ab7fc0885daa01170927c96a0fc6780d5c9030",
+    "bytes": 693
+  },
+  {
+    "archivo": "entornoRTOS/tests/test_determinism.sh",
+    "sha256": "377b36a8667e23f3f197fe6e9b18652f732d4251bd83cbcc3354d96ab3e2653a",
+    "bytes": 453
+  },
+  {
+    "archivo": "entornoRTOS/tests/test_signatures.c",
+    "sha256": "2eca8ac4d626ec3d68bca7f50fa79cee3a5cf372aff437fa090a33fbfb6b272b",
+    "bytes": 1545
+  },
+  {
+    "archivo": "entornoRTOS/tests/validate_traces.py",
+    "sha256": "8a873c27b1a03ed8975db38e9637c15814489bd0da5eb278850b00a354802770",
+    "bytes": 11592
+  },
+  {
+    "archivo": "main.pdf",
+    "sha256": "2c477560579545df60d79b226e41c69ad030665e823593c469fceb7fdcaf10b4",
+    "bytes": 281000
+  },
+  {
+    "archivo": "main.tex",
+    "sha256": "bd5bd103416fcdf8935cc879f089d9346f9943593e7ea909f8ebbae43d962a40",
+    "bytes": 70350
+  },
+  {
+    "archivo": "references.bib",
+    "sha256": "7ca89eebf02744a6a0e1e9109db1a6b3e7f4fddc80f1d1b553b24a2770809b02",
+    "bytes": 9221
+  }
+]

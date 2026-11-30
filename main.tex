@@ -10,20 +10,22 @@
 \usepackage{textcomp}
 \usepackage{xcolor}
 \usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
 \usepackage{microtype}
 \usepackage{url}
 \usepackage{hyperref}
 \usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \usetikzlibrary{calc,positioning,arrows.meta,babel}
-
-% --- Paleta de Colores Oficial Universidad La Salle ---
-\definecolor{lasalledark}{HTML}{0D2354}
-\definecolor{lasalleblue}{HTML}{163982}
-\definecolor{lasallelight}{HTML}{2E63C5}
 
 % --- Gráficos e Hipervínculos ---
 \graphicspath{{img/}}
-\hypersetup{colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue,
+ pdftitle={Análisis técnico de sistemas operativos en tiempo real: inversión y herencia de prioridad en el módulo Mars Pathfinder},
+ pdfauthor={Diego Zapana; Heydy Castillo; Angelica Huaman; Grecia Mamani},
+ pdfsubject={Estudio de caso y simulación determinista de un RTOS}}
 
 % --- Términos en español para IEEEtran ---
 \addto\captionsspanish{\renewcommand\IEEEkeywordsname{Palabras clave}}
@@ -39,513 +41,360 @@
 \shorthandoff{<>}
 
 % ==============================================================================
-% CARÁTULA INSTITUCIONAL - UNIVERSIDAD LA SALLE (NO MODIFICAR)
-% ==============================================================================
-\begin{titlepage}
-  \thispagestyle{empty}
-  \begin{tikzpicture}[remember picture, overlay]
-    \fill[lasalledark] (current page.north west) rectangle ([xshift=1.2cm]current page.south west);
-    \fill[lasalleblue] ([xshift=1.2cm]current page.north west) rectangle ([xshift=1.5cm]current page.south west);
-    \fill[lasallelight] ([xshift=1.5cm]current page.north west) rectangle ([xshift=1.7cm]current page.south west);
-    \fill[lasalleblue!12] ([yshift=-4.5cm]current page.north east) -- (current page.north east) -- ([xshift=-6.5cm]current page.north east) -- cycle;
-    \fill[lasalleblue!30] ([yshift=-2.8cm]current page.north east) -- (current page.north east) -- ([xshift=-4.0cm]current page.north east) -- cycle;
-    \fill[lasallelight!50] ([yshift=-1.5cm]current page.north east) -- (current page.north east) -- ([xshift=-2.2cm]current page.north east) -- cycle;
-    \fill[lasalleblue!15] ([xshift=-3cm]current page.south east) -- (current page.south east) -- ([yshift=2cm]current page.south east) -- cycle;
-  \end{tikzpicture}
-  \centering
-  \begin{minipage}[c][0.92\textheight][s]{0.82\textwidth}
-    \centering
-    \vspace*{0.4cm}
-    \includegraphics[width=0.38\textwidth]{img/logoLaSalleUniversidad.png}\par
-    \vspace{0.4cm}
-    {\large\bfseries\color{lasalledark} Facultad de Ingeniería\par}
-    \vspace{0.15cm}
-    {\large\bfseries\color{lasalleblue} Carrera Profesional de Ingeniería de Software\par}
-    \vfill
-    {\color{lasalleblue}\rule{\textwidth}{1.8pt}}\\[0.3cm]
-    {\Large\bfseries\color{lasalledark} Sistemas de tiempo real (RTOS):\\ análisis técnico de la inversión\\ de prioridades en Mars Pathfinder\par}
-    \vspace{0.3cm}
-    {\large\bfseries\color{lasalleblue} Trabajo Final de Sistemas Operativos\par}
-    \vspace{0.3cm}
-    {\color{lasalleblue}\rule{\textwidth}{1.8pt}}
-    \vfill
-    \begin{flushleft}
-      \hspace*{0.3cm}
-      \begin{tabular}{ll}
-        \textbf{\color{lasalledark} Asignatura:} & Sistemas Operativos \\[0.15cm]
-        \textbf{\color{lasalledark} Docente:}    & Mg. Maribel Molina Barriga \\[0.15cm]
-        \textbf{\color{lasalledark} Integrantes:} & $\bullet$ Diego Eduardo Zapana Choquehuayta \\
-                                                  & $\bullet$ Heydy Anyely Castillo Arocutipa \\
-                                                  & $\bullet$ Angelica Giovanna Huaman Cuba \\
-                                                  & $\bullet$ Grecia Anhi Mamani Larico \\
-      \end{tabular}
-    \end{flushleft}
-    \vfill
-    {\large\bfseries\color{lasalledark} Arequipa, Perú\par}
-    \vspace{0.15cm}
-    {\small\color{gray} \today\par}
-  \end{minipage}
-\end{titlepage}
-
-\clearpage
-\twocolumn
-\setcounter{page}{1}
-
-% ==============================================================================
-% ARTÍCULO CIENTÍFICO IEEE (DOS COLUMNAS)
+% ARTÍCULO CIENTÍFICO IEEE (DOS COLUMNAS, SIN CARÁTULA)
 % ==============================================================================
 
-\title{Sistemas de tiempo real (RTOS):\\ análisis técnico de la inversión de prioridades en Mars Pathfinder}
+\title{Análisis técnico de sistemas operativos en tiempo real: inversión y herencia de prioridad en el módulo Mars Pathfinder}
+\author{Diego Eduardo Zapana Choquehuayta, Heydy Anyely Castillo Arocutipa,\\
+Angelica Giovanna Huaman Cuba y Grecia Anhi Mamani Larico%
+\thanks{Carrera Profesional de Ingeniería de Software, Facultad de Ingeniería, Universidad La Salle, Arequipa, Perú. Trabajo final del curso de Sistemas Operativos, a cargo de la Mg. Maribel Molina Barriga.}}
 
 \maketitle
 
-% =========================================================================
-% RESUMEN Y PALABRAS CLAVE
-% =========================================================================
 \begin{abstract}
-Mars Pathfinder aterrizó en Marte el 4 de julio de 1997 y desplegó el rover Sojourner. Días después, el ordenador de vuelo del módulo de aterrizaje comenzó a reiniciarse de forma intermitente. El objetivo de este artículo es reconstruir, con evidencia primaria y un modelo determinista, por qué falló el RTOS, cómo se manifestó y cómo se corrigió. Para ello se combinan las cuentas del responsable del software de vuelo con un modelo en C11 y ensamblador x86-64 que reproduce las tareas, el mutex de \texttt{select()}, el ciclo de bus de 125~ms y el watchdog. El fallo fue una inversión de prioridades no acotada: el mutex se creó sin herencia de prioridad y la carga de tareas medias impidió que la tarea de baja prioridad lo liberara. Con la herencia desactivada, el bloqueo de \texttt{bc\_dist} supera los 125~ms y el sistema se reinicia tres veces; con la herencia activada, el bloqueo baja a 5~ms y no hay reinicios. Un control sin mutex compartido reduce el bloqueo a 3~ms y confirma la causa. Un cálculo analítico de tiempo de respuesta predice el umbral de carga entre 79 y 80~ms, y la simulación lo verifica. La conclusión es que la corrección temporal depende de la configuración de los mecanismos de sincronización y de la observabilidad, no solo del algoritmo de planificación.
+En los sistemas operativos de tiempo real, las tareas deben terminar dentro de plazos estrictos para que el sistema funcione bien. El ordenador de vuelo del módulo de aterrizaje Mars Pathfinder sufrió reinicios repetidos porque su software sobre VxWorks no llegaba a tiempo en ciertos ciclos. Este fallo ocurrió por una inversión de prioridades al compartir un mutex interno mientras varias tareas de prioridad media ocupaban el procesador. Nuestro objetivo fue analizar cómo interactuaron la planificación por prioridades, el uso del mutex compartido y la vigilancia del bus 1553, además de comprobar cómo ayuda la herencia de prioridad. Para ello, revisamos los informes técnicos del equipo de vuelo y programamos un simulador determinista en C11 con cuatro escenarios de carga y sincronización, midiendo por separado cada ejecución de la tarea que reparte los datos. Con carga alta y sin herencia tuvimos tres fallos en quince ejecuciones simuladas; en los tres casos, el \emph{watchdog} cortó la espera a los 124,9~ms de haber pedido el mutex. En cambio, al activar la herencia con esa misma carga, la espera máxima bajó a 2~ms y las quince ejecuciones terminaron a tiempo. Al probar con mutex separados tampoco hubo espera (0~ms). Al variar la carga, la fase y los períodos vimos exactamente en qué puntos empieza a fallar el plazo, y al alargar la prueba hasta ocho segundos obtuvimos los mismos resultados. Concluimos que para validar un sistema de tiempo real no basta con mirar las prioridades: también hay que revisar qué recursos se comparten, cuánto retrasan las tareas intermedias y cómo se recupera el equipo ante un retraso. Activar la herencia frenó el bloqueo en nuestras pruebas, teniendo claro que estos tiempos pertenecen al simulador y no a mediciones directas del vuelo.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Planificación de CPU, inversión de prioridades, herencia de prioridad, mutex, Mars Pathfinder, VxWorks.
+Sistemas operativos de tiempo real, planificación de prioridad fija, inversión de prioridades, herencia de prioridad, análisis de tiempo de respuesta, Mars Pathfinder.
 \end{IEEEkeywords}
 
-% =========================================================================
-% I. INTRODUCCIÓN
-% =========================================================================
 \section{Introducción}
 \label{sec:introduccion}
 
-El 4 de julio de 1997, la misión Mars Pathfinder aterrizó en Ares Vallis y desplegó el rover Sojourner, el primer robot móvil desplegado en la superficie marciana \cite{nasa2017pathfinder}. La misión se presentó como un éxito tecnológico: el aterrizaje con airbags, el despliegue del rover y la transmisión de datos funcionaron según lo previsto. Sin embargo, días después del aterrizaje, el ordenador de vuelo del módulo de aterrizaje comenzó a reiniciarse de forma intermitente \cite{reeves1997mars,ap1997glitch}. Cada reinicio interrumpía las actividades comandadas desde Tierra.
+Un sistema de tiempo real debe entregar sus resultados dentro de los plazos que exige la aplicación. En el software de vuelo, una operación que reparte datos puede funcionar bien a nivel lógico y aun así causar un error si sigue pendiente cuando empieza el trabajo que depende de ella. El caso Mars Pathfinder nos sirve para estudiar este problema en un sistema con planificación por prioridades, sincronización mediante mutex y revisiones periódicas de progreso \cite{reeves1997mars,reeves1999priority}.
 
-Según la cuenta de Reeves, una tarea de baja prioridad, \texttt{ASI/MET}, tomaba un mutex interno del mecanismo \texttt{select()} y era expropiada antes de liberarlo; una tarea de alta prioridad, \texttt{bc\_dist}, quedaba bloqueada esperando ese mutex; las tareas de prioridad media se ejecutaban mientras tanto; y el watchdog de \texttt{bc\_sched}, al comprobar que \texttt{bc\_dist} no había terminado dentro del ciclo de 1553, ordenaba un reinicio \cite{reeves1997mars}. La prensa de la época describió el problema como un ``software glitch'' \cite{durkin1998vxfiles}, y la agencia de noticias habló de un ``software problem'' que afectaba a un ordenador sobrecargado y de un parche previsto para el sábado siguiente \cite{ap1997glitch}.
+Mars Pathfinder aterrizó en Marte el 4 de julio de 1997. La misión incluía un módulo de aterrizaje y el rover Sojourner \cite{nasa2017pathfinder}. Los reinicios que estudiamos ocurrieron en el ordenador de vuelo del módulo de aterrizaje. El problema se notó porque el ordenador se reiniciaba una y otra vez. La causa estaba en la ruta que seguían los datos meteorológicos al pasar desde el bus 1553 hacia la tarea que los consumía. En esa ruta, dos tareas de prioridades diferentes compartían un mutex interno de las rutinas de entrada y salida \cite{reeves1997mars}. Los periódicos de la época informaron que se buscaba una solución \cite{ap1997glitch}, y Durkin explicó en su reportaje la relación entre las prioridades y el reinicio \cite{durkin1998vxfiles}.
 
-La síntesis más frecuente en libros y cursos es un párrafo: ``Pathfinder sufrió una inversión de prioridades y se arregló activando la herencia de prioridad''. Esa síntesis es correcta, pero deja fuera tres preguntas que este artículo considera inseparables: \emph{por qué} falló, \emph{cómo} falló y \emph{cómo} se corrigió. Responderlas exige reconstruir la cadena causal, separar la causa inmediata de las condiciones que la hicieron posible y comprobar un contrafactual: si la herencia de prioridad se activa, ¿desaparece el fallo?
+La pregunta clave es por qué un planificador que ejecuta primero la tarea lista de mayor prioridad puede retrasar a una tarea crítica. Cuando una tarea se bloquea por un recurso, deja de competir por la CPU. Su avance pasa a depender de la tarea que tiene el mutex. Si esa tarea tiene prioridad baja, las tareas intermedias pueden retrasarla y alargar indirectamente la espera de la tarea crítica. El retraso ocurre aunque ninguna tarea intermedia use el recurso compartido. La teoría de protocolos de sincronización explica esta dependencia y cómo limitarla \cite{sha1990priority}.
 
-La evidencia tiene límites. La cuenta más citada es un correo de Reeves, responsable del software de vuelo, escrito para corregir versiones periodísticas del incidente; no es un artículo arbitrado \cite{reeves1997mars}. La versión de 1999 añade el diagnóstico y la corrección, pero tampoco es una auditoría independiente \cite{reeves1999priority}. Por eso el artículo separa lo documentado de lo inferido y contrasta ambas cuentas con los datos de misión de NASA y con la nota de prensa contemporánea \cite{nasa2017pathfinder,ap1997glitch}. Las fuentes secundarias, como el reportaje de Durkin, se usan solo como contexto \cite{durkin1998vxfiles}.
+El tema sigue siendo actual en la industria: en la encuesta de Akesson et al., la planificación por prioridades fijas y el uso de un RTOS o microkernel aparecen entre las respuestas más comunes de los profesionales consultados \cite{akesson2022survey}. El caso Pathfinder nos da un ejemplo claro en el que una decisión simple de configuración, la opción con que se crea un mutex, termina afectando un plazo crítico del software de vuelo. Por eso nos interesa seguir paso a paso cómo ocurrió a través de los estados de cada tarea, la toma y liberación del recurso y las decisiones del planificador.
 
-La relevancia del caso no es histórica. En una encuesta a 120 profesionales de sistemas de tiempo real, el 78,4\,\% declaró usar un RTOS o microkernel y el 62,7\,\% combinaba varios sistemas operativos; la planificación por prioridad fija era la política más usada (56,25\,\%), mientras que EDF aparecía en el 16,67\,\% \cite{akesson2022survey}. En un cuestionario sobre esos mismos resultados, los investigadores académicos acertaron el 27\,\%, por debajo del azar (33,3\,\%), y los profesionales de la industria el 35,1\,\% \cite{akesson2022survey}. La clase de fallo que afectó a Pathfinder, un bloqueo no acotado por un recurso compartido, sigue vigente.
-
-El objetivo de este artículo es reconstruir, con evidencia primaria y un modelo determinista, por qué falló el RTOS de Pathfinder, cómo se manifestó en el ciclo de 1553 y cómo se corrigió. La literatura reciente se agrupa en tres frentes: cotas de planificabilidad, mecanismos de acceso y aislamiento, y herramientas de observabilidad y verificación.
-
-Este trabajo se organiza alrededor de tres preguntas de investigación:
+Nuestro objetivo general es analizar cómo la planificación por prioridad fija, la sincronización y la vigilancia del progreso interactuaron en el fallo del ordenador de vuelo de Mars Pathfinder. Para lograrlo, combinamos la revisión de la documentación oficial con una simulación determinista en la que podemos cambiar la carga, activar la herencia de prioridad y quitar el recurso compartido. A partir de esto nos planteamos tres preguntas de investigación:
 
 \begin{itemize}
-  \item \textbf{RQ1.} ¿Cuál fue la causa raíz del fallo y qué condiciones del sistema la hicieron posible?
-  \item \textbf{RQ2.} ¿Cómo se manifestó en la temporización del ciclo de 1553 y qué papel jugó el watchdog?
-  \item \textbf{RQ3.} ¿Qué corrección se aplicó, por qué ataca la causa y qué evidencia demuestra que funcionó?
+\item \textbf{RQ1.} ¿Cuál fue la causa raíz del fallo y qué condiciones del sistema la hicieron posible?
+\item \textbf{RQ2.} ¿Cómo se manifestó en los tiempos del ciclo de 1553 y qué papel jugó el \emph{watchdog}?
+\item \textbf{RQ3.} ¿Qué corrección aplicaron, por qué ataca la causa y qué resultados muestran que funcionó?
 \end{itemize}
 
-Las contribuciones son tres. \textbf{C1:} una reconstrucción causal del caso con una cadena de evidencia que separa fuentes primarias de secundarias. \textbf{C2:} un modelo determinista y reproducible que reproduce el fallo y su contrafactual, y cuyo umbral de carga se predice con un cálculo analítico y se verifica en simulación. \textbf{C3:} lecciones de diseño y verificación para RTOS actuales. La Sección~\ref{sec:marco} presenta el marco teórico y el estado del arte; la Sección~\ref{sec:metodo} describe el método y el modelo; la Sección~\ref{sec:desarrollo} desarrolla el análisis; la Sección~\ref{sec:discusion} contrasta las hipótesis con la literatura; la Sección~\ref{sec:conclusiones} concluye.
+Como primer aporte, reconstruimos paso a paso qué causó el fallo, separando la configuración del mutex, el cruce temporal de las tareas y la respuesta cuando se pierde un plazo. En segundo lugar, presentamos un experimento ejecutable que registra aparte la espera para tomar el recurso, el fin del trabajo y su cancelación. En tercer lugar, explicamos el límite exacto entre las configuraciones que cumplen y las que fallan dentro de nuestro modelo, detallando los supuestos y los cambios que mueven ese límite. Nuestro experimento permite revisar cada resultado mediante marcas de tiempo y pruebas más largas y precisas, mientras que los datos históricos del incidente provienen de los informes del equipo de vuelo.
 
-% =========================================================================
-% II. MARCO TEÓRICO Y ESTADO DEL ARTE
-% =========================================================================
-\section{Marco teórico y estado del arte}
+En la Sección~\ref{sec:marco} repasamos los conceptos base de RTOS y relacionamos el caso con los trabajos recientes. En la Sección~\ref{sec:metodo} describimos nuestras fuentes, el diseño del simulador, las métricas y el cálculo matemático. En la Sección~\ref{sec:resultados} reconstruimos lo ocurrido en Marte y presentamos los resultados del simulador. En la Sección~\ref{sec:discusion} respondemos nuestras preguntas de investigación y señalamos los límites del estudio. Al final incluimos el apéndice con los pasos para volver a generar todos los resultados.
+
+\section{Marco teórico y trabajos relacionados}
 \label{sec:marco}
 
-\subsection{Tiempo real y planificación de prioridad fija}
+Un modelo de planificación distingue cuándo se activa un trabajo, cuánta CPU necesita y el instante límite en que debe entregar su resultado. Para tareas periódicas solemos usar el período $T$, el costo de ejecución $C$ y el plazo relativo $D$. Si un trabajo se libera en $r$, su plazo absoluto es $d=r+D$ y su tiempo de respuesta es $R=f-r$, donde $f$ marca el instante en que termina. El tiempo de respuesta suma los intervalos en los que el trabajo está listo esperando CPU y los intervalos en que queda suspendido o bloqueado. En cambio, la demanda de CPU cuenta solo el tiempo de ejecución. Esta diferencia importa mucho cuando dos trabajos con el mismo costo sufren retrasos distintos \cite{liu1973scheduling,joseph1986response}.
 
-Un sistema operativo de tiempo real se define por su capacidad de garantizar que cada tarea termine antes de su plazo, no por su velocidad. Una tarea periódica se caracteriza por su período $T_i$, su peor tiempo de ejecución $C_i$ y su plazo $D_i$. En la planificación por prioridad fija, cada tarea recibe una prioridad estática y el procesador ejecuta siempre la tarea lista de mayor prioridad. Rate Monotonic (RM) asigna prioridades inversamente proporcionales al período y es óptimo entre los algoritmos de prioridad fija para tareas con plazos iguales a sus períodos \cite{liu1973scheduling}. Earliest Deadline First (EDF) es dinámico y óptimo en uniprocesador con utilización menor o igual a uno, pero exige conocer los plazos en tiempo de ejecución.
+En la planificación expulsiva por prioridad fija, el sistema asigna un orden de prioridad base a las tareas. Si una tarea de mayor prioridad queda lista, desaloja a la que está usando la CPU. La tarea desalojada sigue lista para continuar cuando vuelva a tocarle turno. En cambio, una tarea que espera un mutex queda bloqueada y necesita que el recurso se libere para volver a competir por el procesador. Esta diferencia ayuda a entender la traza del caso: la tarea que tiene el mutex se encuentra lista pero sin CPU, y la tarea que lo pide permanece bloqueada \cite{sha1990priority}.
 
-Los sistemas de tiempo real combinan dos enfoques. En el \emph{event-triggered}, la decisión de planificación se toma en ejecución y el análisis se basa en cotas de tiempo de respuesta; en el \emph{time-triggered}, el horario se sintetiza en tiempo de diseño \cite{minaeva2021survey}. El segundo es muy predecible, pero la síntesis del horario es NP-hard en su forma general \cite{minaeva2021survey}. Pathfinder usaba un esquema híbrido: un ciclo periódico de 8~Hz para el bus 1553 y planificación por prioridad fija para el software de vuelo \cite{reeves1997mars}.
+Los análisis clásicos de planificación periódica permiten estudiar la relación entre costo, período y prioridad bajo un modelo explícito de tareas \cite{liu1973scheduling}. El análisis de tiempos de respuesta calcula la interferencia dentro de un intervalo de tiempo, lo que ayuda a evaluar plazos que el uso promedio de CPU por sí solo no muestra \cite{joseph1986response}. La revisión de Minaeva y Hanzálek estudia cómo construir planificaciones por tiempo (\emph{time-triggered}) \cite{minaeva2021survey}. En Pathfinder convivían un ciclo fijo del bus y tareas que se activaban en puntos de ese ciclo \cite{reeves1997mars}. Nuestro modelo combina esa activación periódica con un planificador expulsivo para analizar cómo interactúan. Las prioridades de las tareas del caso las tomamos directamente de su orden relativo documentado, sin deducirlas de una regla \emph{rate-monotonic}.
 
-La cota de utilización de RM es suficiente, no necesaria. Para análisis más ajustados, el tiempo de respuesta de una tarea de prioridad fija se obtiene como el menor punto fijo de una recurrencia que suma su peor tiempo de ejecución y la interferencia de las tareas de mayor prioridad durante la ventana de espera \cite{joseph1986response}. Esa herramienta es la que permite, en la Sección~\ref{sec:metodo}, predecir el tiempo de bloqueo del modelo. Guasque et al. muestran, además, que la contención cambia de forma significativa las cotas de planificabilidad para prioridades dinámicas en multicore \cite{guasque2022schedulability}.
+Respecto a la sincronización, el mutex protege una sección crítica y solo una tarea puede tenerlo a la vez. Si una tarea de prioridad alta pide un mutex que ya tiene una de prioridad baja, la primera se suspende hasta que pueda tomarlo. Aun sin otras tareas en medio, la tarea alta debe esperar a que la otra termine su parte. El problema empeora cuando una tarea de prioridad intermedia se ejecuta antes que la tarea que retiene el mutex. Como la tarea crítica sigue bloqueada, su prioridad alta no evita ese retraso indirecto \cite{sha1990priority}.
 
-\subsection{Recursos compartidos, bloqueo e inversión de prioridades}
+Cuando hablamos de «inversión no acotada por la sección crítica» queremos decir que la espera puede durar mucho más que la sección crítica en sí. El tamaño del retraso depende de cuántas tareas de prioridad intermedia lleguen mientras el recurso sigue ocupado. En una configuración dada podemos calcular un límite máximo adicional si conocemos los costos y liberaciones. En nuestro experimento, la espera termina cuando la tarea toma el mutex o cuando el sistema declara el fallo por tiempo límite. Por ello, si el \emph{watchdog} corta la espera, ese tiempo medido no representa lo que habría durado la espera completa.
 
-Un mutex es un mecanismo de exclusión mutua: una tarea lo adquiere antes de entrar en una sección crítica y lo libera al salir. Si una tarea de alta prioridad intenta adquirir un mutex que posee una tarea de baja prioridad, queda bloqueada. El problema aparece cuando se ejecutan tareas de prioridad intermedia: la tarea baja no avanza para liberar el mutex, la alta sigue bloqueada y el bloqueo deja de estar acotado por la duración de la sección crítica. Ese fenómeno se denomina \emph{inversión de prioridades} \cite{sha1990priority}.
+Con el protocolo de herencia de prioridad (PIP, \emph{priority inheritance protocol}), la tarea que tiene el mutex adopta temporalmente la prioridad efectiva de la tarea más prioritaria que lo está esperando. Con un mutex y dos tareas participantes, esto deja que esa tarea avance por encima de las tareas intermedias en cuanto hay otra tarea bloqueada esperándolo. Al soltar el mutex, pierde esa prioridad prestada en cuanto nadie más espera. Las tareas con prioridad mayor a la heredada todavía pueden interrumpirla. Para sistemas con varios recursos compartidos, el análisis depende de la política de bloqueo y del orden en que se piden \cite{sha1990priority}.
 
-La herencia de prioridad (PIP) corrige el problema: la tarea que posee el mutex hereda temporalmente la prioridad de la tarea más alta que espera por él, de modo que las intermedias no pueden expropiarla. El protocolo de techo de prioridad (PCP) ofrece una garantía similar mediante un techo estático por recurso \cite{sha1990priority}. La diferencia entre ``bloqueo acotado'' y ``bloqueo no acotado'' separa un sistema planificable de un sistema que falla solo bajo ciertas cargas.
+Por otro lado, el protocolo de techo de prioridad asigna un límite o techo a cada recurso y controla el acceso con reglas adicionales \cite{sha1990priority}. Brau prueba qué habría pasado aplicando techo de prioridad en un modelo del caso \cite{brau2017integration}. En nuestro trabajo comparamos el sistema sin herencia frente a la corrección con herencia que describe Reeves, y usamos además un escenario con mutex separados para comprobar qué pasa cuando eliminamos la dependencia del recurso compartido.
 
-En los RTOS comerciales, la herencia suele ser una opción de configuración del mutex, no un comportamiento automático. Un mutex creado sin herencia puede pasar inadvertido durante años si la carga no alcanza el escenario crítico. Dong et al. muestran que el problema reaparece en la frontera entre un RTOS y un GPOS, y proponen un \emph{priority-swapping} inspirado en herencia para evitar que la tarea contenedora del GPOS bloquee a la de tiempo real \cite{dong2020build}.
+Para vigilar estos plazos en ejecución, un \emph{watchdog} revisa en momentos fijos si una tarea terminó a tiempo. En el vuelo real, el software detectó que el reparto de datos no había terminado antes de preparar el ciclo siguiente, declaró el error y reinició el ordenador \cite{reeves1997mars}. En este documento usamos el término \emph{watchdog} para referirnos a esa función que detecta el retraso y dispara el reinicio, analizando su efecto a partir del chequeo descrito por Reeves. La detección y la corrección actúan en momentos distintos: el \emph{watchdog} convierte un retraso en un reinicio controlado para recuperar el equipo, mientras que la herencia actúa antes reduciendo el bloqueo mientras la tarea crítica espera. En nuestras pruebas, el reinicio también corta la medición de la espera, por lo que registramos la hora del primer intento, el instante de verificación y la nueva tarea liberada.
 
-La inversión requiere tres condiciones: una tarea de alta prioridad, una de baja que posee un recurso y una o más tareas intermedias que se ejecutan mientras la alta espera. Si falta cualquiera de ellas, el bloqueo queda acotado. Por eso el fallo de Pathfinder dependía de la carga: sin tareas medias suficientes, la tarea baja avanzaba y liberaba el mutex antes del plazo.
+\input{docs/rtos/literatura}
 
-\subsection{Estado del arte 2020--2025}
+Finalmente, ubicamos el caso frente a estudios recientes sobre tiempo real. La Tabla~\ref{tab:literatura} compara los datos y hasta dónde se puede aplicar cada artículo reciente a nuestro análisis, distinguiendo entre trabajos que explican el mismo mecanismo y mediciones hechas en otras plataformas. El conjunto de diez artículos que revisamos cubre seis revistas y se apoya en literatura clásica del área. Por ejemplo, los estudios de planificabilidad muestran el problema dentro de otros casos de retrasos entre tareas: Guasque et al. analizan prioridades dinámicas con competencia por recursos \cite{guasque2022schedulability}, He et al. estudian la recuperación de recursos en tareas paralelas \cite{he2024resource} y Salman et al. trabajan con reservas para aplicaciones elásticas en multiprocesadores \cite{salman2022multiprocessor}. Aunque esos modelos son distintos al de Pathfinder, nos recuerdan que hace falta identificar de dónde viene cada retraso antes de comparar límites o garantías. Lee et al., por su parte, estudian cómo asignar prioridades cuidando el margen antes del plazo \cite{lee2022assignment}; comparado con Pathfinder, queda claro que revisar solo el orden de prioridades no alcanza si no miramos los recursos de los que dependen las tareas.
 
-La literatura reciente se agrupa en tres bloques. La Tabla~\ref{tab:corpus} resume la composición del corpus: diez artículos, cinco revistas y ocho fuentes Q1. El primero es el análisis de planificabilidad y la gestión de recursos. Minaeva y Hanzálek muestran que la representación del problema determina la complejidad de la planificación time-triggered \cite{minaeva2021survey}. Guasque et al. proponen dos cotas basadas en la \emph{demand bound function} para prioridades dinámicas con contención, y el asignador que considera la interferencia es el más preciso \cite{guasque2022schedulability}. He et al. recuperan, con una asignación ``tipo escalera'', hasta un 48,3\,\% más de recursos que la asignación rectangular del \emph{federated scheduling}, sin romper las garantías duras \cite{he2024resource}. Salman et al. estudian tareas elásticas bajo reservas en multiprocesador y concluyen que ningún método domina en el peor caso \cite{salman2022multiprocessor}. En conjunto, estos trabajos optimizan cotas y recursos, pero no reconstruyen un fallo histórico completo.
+En cuanto a la configuración del sistema, ReTiF muestra cómo manejar de forma explícita las interfaces de planificación en sistemas POSIX \cite{serra2021retif}, mientras Dong et al. resuelven una dependencia que cruza dos sistemas operativos intercambiando prioridades \cite{dong2020build}, una idea cercana a Pathfinder en su objetivo de elevar la prioridad del trabajo bloqueado, aunque sobre arquitecturas distintas. En ChamelIoT, el kernel guarda qué tarea tiene el mutex y las prioridades de las que esperan, actualizando la cola de listas cuando cambia la prioridad \cite{silva2024chameliot}; ese ejemplo muestra qué estado interno se necesita para implementar la herencia. Manjunath y Baunach aplican análisis estático al código de bajo nivel en RTOS \cite{manjunath2024framework}, útil para hallar fallos que las pruebas de ejecución comunes pasan por alto. Desde la medición del sistema, Timerlat descompone latencias en Linux mediante trazas \cite{deoliveira2025timerlat} y Farina et al. miden y regulan interferencias de memoria por hardware \cite{farina2023enabling}. Comparar nuestro caso con esos estudios aclara qué medimos aquí: una espera concreta por un mutex, y no una latencia global del procesador ni de la memoria. Por último, la encuesta de Akesson et al. aporta el contexto de lo que hoy declaran hacer los profesionales de tiempo real \cite{akesson2022survey}.
 
-El segundo bloque son los mecanismos del sistema operativo. ReTiF ofrece una API declarativa para que aplicaciones sin privilegios accedan al scheduling de un POSIX; su mediación añade unos 12~$\mu$s en Intel y 50~$\mu$s en ARM, y el framework no implementa análisis de bloqueo \cite{serra2021retif}. Dong et al. construyen RTRG-RPC sobre TrustZone y descomponen su tiempo de respuesta en cinco términos \cite{dong2020build}. Manjunath y Baunach verifican código RTOS de bajo nivel y detectan dependencias de sincronización fallidas y carreras en el cambio de contexto \cite{manjunath2024framework}. Los mecanismos existen, pero su configuración por defecto sigue siendo un punto ciego.
-
-El tercer bloque es la observabilidad, la plataforma y la práctica. Timerlat, integrado en Linux desde la versión 5.17, mide por separado la latencia de IRQ, de hilo y de usuario, y señala la causa probable de un pico; con PREEMPT\_RT y aislamiento de núcleos reduce la latencia máxima de decenas de milisegundos a 58~$\mu$s \cite{deoliveira2025timerlat}. Farina et al. muestran que la interferencia de memoria se detecta con la ocupación de la cola de lecturas y se regula con MBA, aunque la relación entre el retardo configurado y el ancho de banda efectivo no es lineal \cite{farina2023enabling}. Akesson et al. completan el bloque con la práctica industrial: combinación de sistemas operativos, prioridad fija y planificación cíclica \cite{akesson2022survey}. La observabilidad y la práctica industrial completan el panorama: el problema no es solo algorítmico.
-
-\begin{table}[t]
-\caption{Composición del corpus de diez artículos (2020--2025).}
-\label{tab:corpus}
-\centering
-\footnotesize
-\begin{tabular}{l c l c}
-\toprule
-\textbf{Año} & \textbf{Art.} & \textbf{Revista} & \textbf{Art.} \\
-\midrule
-2020 & 1 & Journal of Systems Architecture & 5 \\
-2021 & 1 & Real-Time Systems & 2 \\
-2022 & 4 & ACM Computing Surveys & 1 \\
-2023 & 1 & IEEE Transactions on Computers & 1 \\
-2024 & 2 & The Journal of Supercomputing & 1 \\
-2025 & 1 & & \\
-\midrule
-\textbf{Total} & \textbf{10} & \textbf{Cuartil} & \textbf{8 Q1 / 2 Q2} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Síntesis}
-
-El corpus se concentra en cotas más ajustadas, mecanismos de acceso y aislamiento, y herramientas de observabilidad y verificación. Pathfinder es anterior a todos ellos, pero pertenece a la misma clase de problema: un bloqueo no acotado por un recurso compartido que se manifiesta solo bajo una carga concreta. El caso permite reconstruir la cadena completa ---causa, manifestación y corrección--- con fuentes primarias y un contrafactual ejecutable.
-
-% =========================================================================
-% III. MÉTODO
-% =========================================================================
 \section{Método}
 \label{sec:metodo}
 
-\subsection{Diseño del estudio}
+Realizamos este estudio combinando la revisión documental del incidente con un simulador determinista en computadora. Para la parte documental analizamos todo el episodio y la secuencia de tareas descrita por el equipo de vuelo. En el simulador evaluamos cada ejecución de \texttt{bc\_dist} liberada durante dos segundos simulados, lo que nos permite distinguir cuándo un trabajo termina bien y cuándo empieza otro tras una cancelación.
 
-Se adoptó un estudio de caso instrumental con una componente experimental computacional. La unidad de análisis es el conjunto de tareas del software de vuelo durante el ciclo de bus de 125~ms. El estudio combina tres fuentes: documentos primarios del caso, literatura técnica sobre tiempo real y un modelo determinista del mecanismo. El modelo no es una emulación de VxWorks: es una reconstrucción propia, escrita en C11 y ensamblador x86-64, que reproduce las relaciones causales relevantes con tiempos simulados. Su validez se apoya en tres comprobaciones independientes: la coincidencia con la secuencia documentada, un cálculo analítico del bloqueo y un conjunto de pruebas de robustez.
+Para reconstruir lo ocurrido en Marte nos basamos principalmente en los dos informes de Glenn E. Reeves, donde detalla la arquitectura, los eventos del fallo, el diagnóstico y el parche aplicado \cite{reeves1997mars,reeves1999priority}. Como ambos textos son del mismo ingeniero, coinciden entre sí, aunque no contamos con otra fuente independiente del proyecto que confirme cada detalle del vuelo. Usamos la ficha oficial de la NASA para los datos de la misión \cite{nasa2017pathfinder}, y las notas de AP y Durkin para contextualizar cómo se divulgó la noticia y el envío de la corrección \cite{ap1997glitch,durkin1998vxfiles}. También comparamos lo que dicen Prause et al. con Reeves sobre la posible pérdida de datos científicos \cite{prause2024fatal,reeves1997mars}, y seguimos la distinción de Reeves entre los datos ya guardados en memoria y las actividades aplazadas.
 
-\subsection{Estrategia de revisión}
+Además revisamos diez artículos científicos recientes que reunimos para el curso. En la primera búsqueda en Scopus obtuvimos diez resultados: ocho estaban en nuestra selección inicial y cinco siguen en la lista final, aunque no guardamos la cadena de búsqueda exacta y otros dos artículos los encontramos aparte. El 17 de noviembre de 2026 revisamos que los PDF, la lista y nuestras fichas coincidieran; como solo tuvimos acceso a la versión gratuita de Scopus sin cuenta institucional, no podemos presentar una búsqueda repetible ni asegurar los cuartiles de cada revista. Mantuvimos siete trabajos originales publicados entre 2022 y 2025 e incorporamos tres artículos arbitrados de acceso abierto por su relación directa con la asignación de prioridades, la herencia de prioridad y los fallos en misiones espaciales \cite{lee2022assignment,silva2024chameliot,prause2024fatal}. En nuestra matriz anotamos autores, país, DOI, año de edición, archivo PDF, objetivo, método, origen de los datos, resultado usado, límites y la página exacta donde está la idea. Exportamos esa tabla en CSV y XLSX y armamos un archivo RIS con los diez registros, sin cargarlo en ningún gestor de referencias; tampoco usamos un mapa bibliométrico anterior porque correspondía a otra selección. La distribución final quedó con cuatro artículos de 2022, uno de 2023, cuatro de 2024 y uno de 2025, tomando el año del volumen o número publicado y citando textos anteriores solo como base teórica o antecedente. Elegimos los trabajos por su utilidad para explicar el mecanismo, sin pretender cubrir toda la literatura existente.
 
-La revisión se planteó como una revisión narrativa crítica con criterios sistemáticos. La búsqueda principal se realizó en Scopus; Consensus se evaluó como guía complementaria, pero la selección final se validó en Scopus porque permite exportar metadatos, DOI y EID. La cadena combinó los términos \texttt{real-time operating system} o \texttt{RTOS}, \texttt{priority inversion}, \texttt{priority inheritance} o \texttt{mutex}, y \texttt{scheduling}, con el límite temporal 2020--2025. Se incluyeron artículos arbitrados, en inglés, con texto completo y publicados en revistas Q1 o Q2; se excluyeron los no arbitrados, los duplicados y los que no abordaban planificación, sincronización o aislamiento en tiempo real. La selección final fue de diez artículos, sistematizados en una hoja de cálculo con título, resumen, palabras clave, método, resultados, DOI y cuartil. Ocho registros provienen de la exportación de Scopus y dos se verificaron por DOI. La matriz permite reconstruir la decisión de inclusión y se conserva junto al corpus.
-
-\subsection{Fuentes y cadena de evidencia}
-
-La fuente principal es la cuenta de Glenn E. Reeves, responsable del software de vuelo de JPL, en su correo del 15 de diciembre de 1997 \cite{reeves1997mars} y en su artículo de \emph{Dr. Dobb's Journal} de noviembre de 1999 \cite{reeves1999priority}. Los datos de misión se tomaron de la página oficial de NASA \cite{nasa2017pathfinder}. La fecha del parche se corroboró con la nota de prensa de la agencia \cite{ap1997glitch}. La Tabla~\ref{tab:evidencia} resume la cadena.
-
-\begin{table}[t]
-\caption{Cadena de evidencia del caso.}
-\label{tab:evidencia}
+\begin{table*}[t]
+\caption{Correspondencia entre la arquitectura documentada y nuestro modelo. Los números de prioridad, tiempos y fases los definimos nosotros para la simulación.}
+\label{tab:mapeo}
 \centering
-\footnotesize
-\begin{tabular}{p{3.1cm}p{2.6cm}p{1.4cm}}
+\small
+\begin{tabular}{p{0.17\textwidth}p{0.345\textwidth}p{0.385\textwidth}}
 \toprule
-\textbf{Afirmación} & \textbf{Fuente} & \textbf{Tipo} \\
+Elemento & Caso documentado por Reeves \cite{reeves1997mars,reeves1999priority} & Cómo lo representamos en la simulación \\
 \midrule
-Aterrizaje y despliegue del rover & NASA \cite{nasa2017pathfinder} & Primaria \\
-Tareas, prioridades y ciclo de 8~Hz & Reeves 1997 \cite{reeves1997mars} & Primaria \\
-Secuencia del bloqueo y reset & Reeves 1997 \cite{reeves1997mars} & Primaria \\
-Diagnóstico en menos de 18~h & Reeves 1999 \cite{reeves1999priority} & Primaria \\
-Corrección con herencia de prioridad & Reeves 1999 \cite{reeves1999priority} & Primaria \\
-Reinicios y parche previsto & AP 1997 \cite{ap1997glitch} & Secundaria \\
+\texttt{bc\_sched} & Prepara transacciones del 1553 y comprueba que la distribución anterior finalizó. Prioridad superior a \texttt{bc\_dist}. & Prioridad base 1. Ejecuta cada 125\,ms y consume 0,1\,ms de CPU modelada. Libera un semáforo binario para activar al distribuidor. \\
+\texttt{bc\_dist} & Tercera tarea del orden de prioridades descrito. Distribuye los datos cuando termina el tráfico y usa \texttt{pipeWrite()} para ASI/MET. & Prioridad 3. Solicita el mutex en la escritura. Asignamos 3\,ms de referencia a la notificación bajo el mutex y 2\,ms al trabajo posterior. \\
+Prioridades medias & Tareas de prioridad inferior al distribuidor y superior a ASI/MET. Su carga impidió que avanzara ASI/MET. & Prioridades 4, 5 y 6. Carga extra con tiempos y períodos definidos para la prueba. \\
+ASI/MET & Tarea científica de prioridad baja. Retuvo el mutex al ser desalojada de la CPU en la secuencia de \texttt{select()}. & Prioridad base 7. Período base de 500\,ms, fase inicial de 499\,ms y 3\,ms de CPU en la sección crítica. \\
+Actividades omitidas & Reeves distingue \texttt{tExec} y la tarea de entrada y aterrizaje en el orden del sistema. & Omitimos la tarea de entrada y aterrizaje. \texttt{t\_exec} (99) representa la CPU ociosa. \texttt{sim\_stop} (0) finaliza la ejecución y no existe en el software real. \\
+Recuperación & Reinicialización de hardware y software al detectarse el error. & Se invalida el mutex, se libera a los bloqueados, se cancela el trabajo afectado y la simulación sigue con su ciclo normal. \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
-Se distingue entre hechos documentados e inferencias. Que el mutex de \texttt{select()} se creara sin herencia es un hecho documentado. Que la carga de tareas medias fuera superior a la prevista es una condición descrita por Reeves \cite{reeves1997mars}. Los períodos y WCET que la cuenta no especifica son supuestos de calibración, y así se marcan en la Tabla~\ref{tab:tareas}.
+En cuanto al funcionamiento interno del simulador, lo programamos en C11 con rutinas en ensamblador x86-64 de cambio de contexto sobre Linux, usando tareas que pueden ser expulsadas en puntos de control fijos. Medimos el tiempo virtual con un entero en microsegundos; cuando ninguna tarea está lista, el planificador salta directo al siguiente despertar. Durante una ráfaga de CPU comprobamos liberaciones y cambios de prioridad en pasos de hasta 50~$\mu$s por defecto (incluido el último tramo de cada ráfaga) y comparamos también con pasos de 10 y 1~$\mu$s. Al final de la prueba el último paso se acorta para cerrar exacto el tiempo, y si una tarea despierta a mitad de un paso la atendemos en el siguiente punto de control. El reloj simulado descuenta únicamente los costos definidos en la configuración, de modo que el tiempo real que tarda el cambio de contexto en la computadora anfitriona queda fuera de la medición.
 
-\subsection{Modelo determinista}
+Nuestro planificador elige siempre la tarea lista con el número de prioridad efectiva más bajo (es decir, la más prioritaria). Cada tarea conserva su prioridad base, y cuando activamos la herencia directa en el mutex compartido restauramos esa prioridad en cuanto la tarea suelta el mutex y ya nadie lo espera. Para este caso no hacen falta cadenas de bloqueos ni adquisiciones anidadas. La Tabla~\ref{tab:mapeo} resume cómo mapeamos los elementos históricos del vuelo a las prioridades y tiempos de nuestro programa: los números muestran solo el orden relativo, ya que los informes de Reeves indican la jerarquía de tareas pero no entregan una tabla completa de prioridades numéricas. En el software real de vuelo, el tráfico del bus, su fin y la preparación del ciclo siguiente eran eventos separados \cite{reeves1997mars}; en nuestra simulación los resumimos con un semáforo binario cada 125~ms. Como \texttt{bc\_sched} consume 100~$\mu$s tras liberar el semáforo, un trabajo sin bloqueo pide el mutex a los 0,1~ms de haber iniciado. Esta simplificación conserva la relación de tiempo respecto al límite del siguiente ciclo, dejando fuera la duración exacta del tráfico de bus en Marte. Por su parte, ASI/MET llama a \texttt{rtos\_select()} sobre el recurso del \emph{pipe} y \texttt{bc\_dist} pide ese mismo mutex al escribir; tras tomarlo consume 3~ms para notificar, lo suelta y ejecuta 2~ms más. En el escenario de control S3 usamos dos mutex distintos para quitar la espera compartida manteniendo esos mismos tiempos, imitando la interacción clave sin reproducir las colas internas ni los dispositivos de VxWorks.
 
-El modelo se implementó en \texttt{entornoRTOS/} con C11 y ensamblador x86-64. El cambio de contexto está en \texttt{src/switch.S}; no se usa \texttt{ucontext} ni bibliotecas de hilos. El tiempo es simulado y determinista: no hay reloj de pared, aleatoriedad ni dependencia de la carga del host. La Tabla~\ref{tab:tareas} resume las tareas.
+Con esa base definimos cuatro configuraciones principales. En S0 usamos un mutex compartido sin herencia y una ráfaga de \texttt{med\_3} de 5~ms; en S1 subimos esa ráfaga a 150~ms; en S2 mantuvimos la carga alta de S1 activando la herencia directa; y en S3 mantuvimos la carga alta sin herencia pero con mutex separados. En los cuatro escenarios conservamos un período de 500~ms para \texttt{med\_3}, costos de 3 y 4~ms para \texttt{med\_1} y \texttt{med\_2} y períodos de 20 y 25~ms. Programamos todas estas cargas desde el inicio y ubicamos el choque que queríamos estudiar en el trabajo liberado a los 500~ms. Así armamos tres comparaciones directas: S0 frente a S1 mide qué pasa al subir la carga de CPU manteniendo el mismo mutex; S1 frente a S2 mide el efecto de activar la herencia de prioridad; y S1 frente a S3 comprueba si ocurre el fallo cuando quitamos el recurso compartido sin bajar la carga. Elegimos los valores iniciales (en especial la fase de ASI/MET 1~ms antes del cuarto trabajo) para provocar el cruce en un instante conocido, y luego hicimos pruebas de sensibilidad variando esos números para ver si el resultado cambiaba.
 
-\begin{table}[t]
-\caption{Tareas del modelo. Los valores marcados con $^{*}$ son supuestos de calibración.}
-\label{tab:tareas}
-\centering
-\footnotesize
-\begin{tabular}{p{1.5cm}c p{1.9cm}p{2.5cm}}
-\toprule
-\textbf{Tarea} & \textbf{Prior.} & \textbf{Activación} & \textbf{Trabajo y recurso} \\
-\midrule
-\texttt{bc\_sched} & 1 & 125~ms (1553) & 0,1~ms; libera \texttt{bus\_sem} \\
-\texttt{bc\_dist} & 3 & tras el bus & 2~ms más 3~ms en \texttt{select()} \\
-\texttt{med\_1} & 4 & 20~ms$^{*}$ & 3~ms de CPU \\
-\texttt{med\_2} & 5 & 25~ms$^{*}$ & 4~ms de CPU \\
-\texttt{med\_3} & 6 & 500~ms$^{*}$ & 150~ms (alta) o 5~ms (baja) \\
-\texttt{ASI/MET} & 7 & 500~ms, fase 499~ms$^{*}$ & 3~ms en \texttt{select()} \\
-\texttt{tExec} & idle & --- & CPU ociosa \\
-\bottomrule
-\end{tabular}
-\end{table}
+Además corrimos dos bloques extra de experimentos. En el primero variamos el costo de \texttt{med\_3} en 14 valores entre 5 y 150~ms, añadiendo puntos cada 1~$\mu$s cerca del punto donde nuestra fórmula predice el fallo, con y sin herencia. En el segundo bloque cruzamos siete fases con cuatro cargas y variamos por separado cinco duraciones de la sección crítica de ASI/MET y tres períodos para cada tarea media, combinados con tres cargas de \texttt{med\_3}, sumando 122 ejecuciones deterministas entre ambos modos del mutex. También probamos duraciones más largas de 2, 4 y 8~s en S0--S3 y pares de 2 y 8~s en las 52 configuraciones distintas de cada modo para comprobar si el resultado cambiaba en simulaciones más extensas (pasando de tres choques en 2~s a quince choques en 8~s para S1), teniendo claro que esto no demuestra qué pasaría en cualquier ejecución infinita futura. Finalmente, para comprobar si el tamaño del paso de reloj afectaba los resultados, cruzamos cargas de 79.899, 79.900 y 79.901~$\mu$s con pasos de 50, 10 y 1~$\mu$s en S1 y S2, y añadimos las fases de 498.999 y 499.001~$\mu$s en 79.900~$\mu$s, guardando esas 30 corridas de robustez aparte de los datos principales.
 
-El mutex se crea con o sin herencia. Con herencia, la tarea que posee el mutex hereda la prioridad de la mayor tarea que espera por él y la recupera al liberarlo. Para reproducir la interacción de Reeves, el modelo incluye \texttt{pipe()}, un \texttt{fd\_set} y un \texttt{select()} con su mutex interno. Reeves describe que \texttt{bc\_dist} se bloquea en \texttt{pipeWrite()}, que toma el mismo mutex; el modelo representa esa espera dentro de \texttt{select()}. Es una compresión declarada, porque ambas esperas dependen del mismo semáforo. El bus 1553 es un evento periódico de 125~ms: \texttt{bc\_sched} comprueba al inicio de cada ciclo si \texttt{bc\_dist} terminó y, si no, registra un fallo de plazo y ordena un reset.
-
-El planificador es expropiativo y de prioridad fija. El avance del tiempo es por eventos: el planificador salta al siguiente instante relevante, como una activación, un vencimiento o una liberación de mutex. La excepción es \texttt{cpu\_work()}, que consume tiempo de CPU en pasos de 50~$\mu$s para poder expropiar a la tarea en ejecución. El reset libera los mutex, despierta a las tareas bloqueadas y marca al dueño anterior con \texttt{lost\_mutex}; las liberaciones posteriores de ese dueño se descartan y quedan registradas como \texttt{UNWIND}. No se reinician los contextos de las tareas.
-
-\subsection{Escenarios y métricas}
-
-Se definieron cuatro escenarios. S0 representa la carga baja de las pruebas previas al lanzamiento, con herencia desactivada. S1 representa la carga alta posterior al aterrizaje, con herencia desactivada: es el escenario del fallo. S2 repite S1 con herencia activada: es el contrafactual de la corrección. S3 usa mutex separados para \texttt{ASI/MET} y \texttt{bc\_dist}, y sirve de control. Además, un barrido de 11 valores de WCET de \texttt{med\_3} (de 5 a 150~ms) en S1 y S2 permite estudiar el umbral de carga.
-
-Las métricas son las siguientes. El \emph{bloqueo} de \texttt{bc\_dist} es el tiempo entre el inicio de su ciclo y el fin de su sección crítica en \texttt{select()}. Si el reset llega antes de que la tarea obtenga el mutex, el valor es una cota inferior y se marca como \emph{censurado}. Se registran además los reinicios, los fallos de plazo y los ciclos completados. Todas se obtienen de la traza de eventos.
-
-\subsection{Predicción analítica del bloqueo}
-
-Tras la expropiación de \texttt{ASI/MET} a 500,0~ms, \texttt{bc\_dist} llega a 500,1~ms y espera a que \texttt{ASI/MET} salga de su sección crítica. Mientras tanto se ejecutan \texttt{med\_1}, \texttt{med\_2} y \texttt{med\_3}, todas con mayor prioridad que \texttt{ASI/MET}. Sea $w$ la espera de \texttt{bc\_dist} hasta que obtiene el mutex. Es el menor punto fijo de
+Para medir cada ejecución $i$ de \texttt{bc\_dist}, anotamos cuándo se libera ($r_i$), cuándo pide el mutex ($q_i$), cuándo lo toma ($a_i$), cuándo termina su sección crítica ($u_i$) y cuándo finaliza el trabajo ($f_i$). Gracias al identificador de cada trabajo en las trazas podemos unir estos eventos aunque un trabajo se cancele justo cuando empieza el siguiente. De ahí calculamos tres métricas:
 \begin{equation}
-w = C_{\mathrm{asi}} + m + \sum_{i\in\{1,2\}} C_i \left\lceil \frac{w + 0{,}1}{T_i} \right\rceil,
-\label{eq:espera}
+ W_i=a_i-q_i,\qquad L_i=u_i-a_i,\qquad R_i=f_i-r_i,
 \end{equation}
-donde $C_{\mathrm{asi}}=2$~ms es el trabajo que le resta a \texttt{ASI/MET}, $m$ el WCET de \texttt{med\_3}, y $(C_i,T_i)$ los parámetros de \texttt{med\_1} y \texttt{med\_2}. El término de techo cuenta las liberaciones dentro de la ventana, incluida la de 500~ms. El bloqueo medido es $w+3$~ms, porque \texttt{bc\_dist} aún debe ejecutar su sección crítica de 3~ms. Tras ella, la distribución termina a $500{,}1+w+5$~ms. Si ese instante supera los 625~ms, el watchdog reinicia. Por tanto, el reinicio ocurre si y solo si $w>119{,}9$~ms. La ecuación se resuelve en microsegundos enteros con \texttt{tests/analisis\_bloqueo.py}, sin dependencias externas.
+donde $W_i$ es la espera para tomar el mutex, $L_i$ es el tiempo que la tarea pasa dentro de la sección crítica (que puede incluir interrupciones de tareas mayores) y $R_i$ es el tiempo total de respuesta. El costo base de la sección crítica en el código lo mantenemos separado de $L_i$, y cuando una tarea entra al mutex sin esperar tenemos $W_i=0$ aunque luego ejecute dentro de él. Además, el contador histórico \texttt{max\_block\_ms} mide hasta que retorna la llamada y puede mezclar tiempos de recuperación, por lo que calculamos todas nuestras tablas directo desde las marcas de cada trabajo. En caso de empate exacto en el reloj del modelo, el \emph{watchdog} se ejecuta antes que la finalización de \texttt{bc\_dist}; por ello un trabajo debe marcar su fin antes del chequeo. Si el reinicio salta mientras espera el mutex, solo podemos asegurar que la espera fue de al menos $W_i\ge d_i-q_i$ (con $d_i=r_i+125$~ms); si ya había tomado el mutex, conocemos $W_i$ pero reportamos aparte que la tarea fue cancelada, sin asignar un tiempo de respuesta completo en ninguno de los dos casos. En la ventana $[0,2000)$~ms se liberan quince trabajos; el último puede terminar dentro de los dos segundos pero su siguiente chequeo cae justo al borde de cierre, así que cualquier trabajo cuyo chequeo quede fuera de la simulación no lo contamos como fallo. Validamos todos los conteos comparándolos contra los eventos \texttt{MISS} de los chequeos que sí llegaron a ejecutarse.
 
-Para $m=79$~ms, la espera es $w=119$~ms y el sistema no reinicia; para $m=80$~ms, $w=123$~ms y sí reinicia. El umbral queda, por tanto, entre 79 y 80~ms. Esta predicción se verificó después en el simulador (Sección~\ref{sec:validacion}).
+También formulamos un cálculo iterativo de punto fijo, basado en el análisis de tiempo de respuesta \cite{joseph1986response}, para el cuarto trabajo liberado a los 500~ms en la configuración base sin herencia. Cuando pide el mutex en $q=500{,}1$~ms, a ASI/MET le quedan 2~ms pendientes dentro de la sección crítica. Contamos la ráfaga $m$ de \texttt{med\_3} y las activaciones periódicas de las dos tareas medias desde $b=500$~ms para calcular la espera acumulada:
+\begin{align}
+ N_j(w) &= 1+\left\lfloor\frac{w+0{,}1}{T_j}\right\rfloor,\\
+ w &= 2+m+3N_1(w)+4N_2(w),
+ \label{eq:espera}
+\end{align}
+con todos los tiempos en milisegundos, $T_1=20$ y $T_2=25$. Iteramos en microsegundos enteros partiendo de $w_0=2+m$: en cada paso sumamos las ráfagas intermedias que entran antes de que ASI/MET libere el recurso. La serie no decrece y converge a un punto fijo porque las dos tareas periódicas ocupan $3/20+4/25=0{,}31$ de la CPU y \texttt{med\_3} entra una sola vez. La función piso incluye una activación en $b$ y cualquier llegada que coincida justo cuando ASI/MET está por soltar el mutex, pues el simulador revisa las tareas listas al cerrar el último paso de \texttt{cpu\_work()} antes de liberar el recurso. Si la tarea logra terminar antes del chequeo, su tiempo de respuesta será $0{,}1+w+3+2$~ms, por lo que para cumplir ese resultado debe ser estrictamente menor que 125~ms; por encima del plazo la fórmula ignora el reinicio y solo nos sirve para ubicar el límite teórico sin asignar esa espera completa a un trabajo cancelado. Además, comprobamos la regla de empate en S2 creando tres casos límite donde la sección crítica de ASI/MET hace que el fin esperado del cuarto trabajo caiga 1~$\mu$s antes del chequeo, justo encima o 1~$\mu$s después, informando esos casos aparte de las tablas generales.
 
-\subsection{Validación y límites}
+Por último, compilamos todo el entorno y corrimos las pruebas de regresión de escenarios, bus, cambio de contexto y determinismo. Un validador automático comparó los resúmenes de texto contra las trazas estructuradas de S0--S3, revisando el orden y los patrones de espera, herencia y reinicio. Un extractor independiente de \texttt{max\_block\_ms} reconstruyó las marcas por trabajo desde las trazas y verificó que coincidieran los conteos de fallos, guardando tanto la configuración como las marcas de cada resultado publicado. Comprobamos también que el registro dinámico crece sin cortarse en trazas de ocho segundos (superando el límite previo de 2048 eventos) y probamos tres cortes anticipados para validar los trabajos que quedan fuera del tiempo de simulación. Finalmente, ejecutamos diez pruebas de mutación alterando por separado el protocolo, la carga, la recuperación, las prioridades, el bus, el cambio de contexto y el resumen, y nuestras pruebas detectaron las diez fallas introducidas. En conjunto, las pruebas verifican el programa, la fórmula confirma los números por otra vía y los informes de Reeves validan la relación con el incidente real; el detalle de archivos y comandos queda en el apéndice.
 
-La validación tiene cuatro niveles. El primero es estructural: cada tarea, prioridad y período se justifica con Reeves o se declara como supuesto. El segundo es conductual: el modelo debe cumplir las firmas del caso (S0 sin reinicios, S1 con reinicios, S2 y S3 sin reinicios), con valores exactos. El tercero es analítico: la Ecuación~\eqref{eq:espera} debe reproducir el barrido. El cuarto es de robustez y reproducibilidad: repeticiones idénticas, variantes de compilación, mutaciones controladas, validación de trazas, cobertura y UBSan.
+\section{Desarrollo y resultados}
+\label{sec:resultados}
 
-Las limitaciones son explícitas. El modelo no es VxWorks, no usa su código ni su binario, no emula caché ni pipeline y no reproduce la telemetría de vuelo. Los tiempos son sintéticos. Los períodos de \texttt{med\_1}, \texttt{med\_2} y \texttt{ASI/MET} son supuestos. La herencia no es transitiva en cadenas de mutex anidados. Por tanto, los resultados confirman el mecanismo; no miden el Pathfinder histórico.
+Reeves describe un computador del módulo de aterrizaje que ejecutaba VxWorks y se comunicaba con los dispositivos a través del bus 1553. El ciclo del bus operaba a 8~Hz, lo que equivale a un intervalo de 125~ms \cite{reeves1997mars,reeves1999priority}. Cuando terminaba el tráfico de un ciclo se activaba \texttt{bc\_dist}, la tarea encargada de repartir los datos. Para varias funciones de la nave, el reparto usaba memoria compartida con doble búfer. Sin embargo, los datos para ASI/MET pasaban por un \texttt{pipe()} y podían despertar a una tarea que esperaba con \texttt{select()} \cite{reeves1997mars}, de modo que ambas tareas quedaban ligadas a un mutex interno del sistema.
 
-% =========================================================================
-% IV. DESARROLLO Y DISCUSIÓN
-% =========================================================================
-\section{Desarrollo}
-\label{sec:desarrollo}
+Al detallar las prioridades, Reeves deja fuera a \texttt{tExec}, señala a \texttt{bc\_sched} como la tarea más prioritaria y ubica a \texttt{bc\_dist} en tercer lugar, después de la tarea de entrada y aterrizaje. Las tareas científicas, de imágenes, compresión y ASI/MET estaban en niveles más bajos \cite{reeves1997mars}. Para entender el fallo nos basta saber qué tareas tienen más prioridad que ASI/MET y cuáles quedan en medio; los números 1, 3, 4--6 y 7 que aparecen en nuestras trazas son propios del simulador. Durante el incidente, ASI/MET llamó a \texttt{select()}, que por debajo entra a \texttt{pipeIoctl()} y \texttt{selNodeAdd()}, donde un mutex protegía la lista de espera. Justo antes de terminar \texttt{semGive()}, ASI/MET fue desalojada de la CPU y empezaron a correr tareas de prioridad intermedia. Cuando se activó \texttt{bc\_dist} para enviar datos con \texttt{pipeWrite()}, pidió ese mismo mutex que aún seguía ocupado y quedó bloqueada. Mientras tanto, más trabajo intermedio siguió retrasando a ASI/MET \cite{reeves1997mars}, dejando suspendida a la tarea crítica aunque su prioridad base era mayor que la de las tareas que usaban el procesador.
 
-\subsection{Por qué falló}
-\label{sec:porque}
+Al activarse de nuevo \texttt{bc\_sched} para preparar el ciclo siguiente, el reparto anterior seguía sin terminar. El chequeo detectó que se había perdido el plazo límite estricto y disparó el reinicio. Según Reeves, el reinicio afectó tanto al hardware como al software, detuvo las tareas en curso y aplazó las restantes, aunque los datos ya guardados en RAM podían recuperarse mientras no fallara la energía \cite{reeves1997mars}. La revisión de Prause et al. resume el episodio pero afirma algo distinto sobre si se perdieron datos científicos \cite{prause2024fatal}; para evaluar las consecuencias nos quedamos con la versión de Reeves por el detalle que da sobre los datos en memoria y las actividades pendientes.
 
-La causa inmediata fue una inversión de prioridades no acotada. El mutex que \texttt{select()} crea para proteger la lista de descriptores se inicializó sin herencia de prioridad. Wind River dejó esa opción fuera del \texttt{selectLib()} por defecto por razones de rendimiento, y el equipo de JPL no decidió desactivarla de forma consciente: lo pasó por alto \cite{reeves1999priority}. Cuando \texttt{ASI/MET}, la tarea de menor prioridad, tomó el mutex y fue expropiada antes de liberarlo, cualquier tarea que intentara adquirirlo quedó bloqueada. \texttt{bc\_dist}, de prioridad 3, fue esa tarea.
+Para encontrar la raíz del fallo, el equipo de la NASA replicó el problema en un laboratorio en Tierra repitiendo las mismas actividades de la nave. Gracias al registro de \texttt{pipe}, colas de mensajes, interrupciones, \texttt{select} y \texttt{tExec}, Reeves informa que en menos de 18 horas lograron reproducir el fallo, aislar el cruce, detectar la inversión de prioridades y plantear la solución. Esa réplica permitió sacar una traza completa que no se podía bajar desde Marte bajo esas condiciones \cite{reeves1999priority}, mostrando el estado del mutex y el orden exacto de ejecución. La solución fue activar la opción de herencia de prioridad al crear los semáforos de exclusión mutua de \texttt{select()}. Como la biblioteca usaba una variable global para crear esos semáforos, cambiarla afectaba a otros dispositivos y rutas de entrada y salida; Wind River evaluó el impacto en rendimiento y comportamiento, y el equipo de vuelo hizo pruebas antes de enviar el parche a la nave. Reeves confirma que el cambio resolvió los reinicios \cite{reeves1999priority}. En nuestro escenario S2 probamos esa misma idea: subir temporalmente la prioridad de la tarea que tiene el mutex cuando el distribuidor espera por él.
 
-La condición habilitante fue la carga de las tareas medias. El fallo exige que \texttt{ASI/MET} esté en la sección crítica, que \texttt{bc\_dist} llegue al mutex y que las tareas intermedias tengan trabajo suficiente para impedir que \texttt{ASI/MET} avance. Reeves describe que las tasas de datos desde superficie fueron mayores de lo previsto y que las actividades científicas fueron proporcionalmente mayores \cite{reeves1997mars}. La carga, por tanto, es un factor documentado, no inferido. El modelo cuantifica su efecto (Sección~\ref{sec:validacion}).
-
-La inversión existe incluso con carga baja. En S0, con \texttt{med\_3} de 5~ms, \texttt{bc\_dist} espera 14~ms a que \texttt{ASI/MET} termine (3~ms de \texttt{med\_1}, 4~ms de \texttt{med\_2}, 5~ms de \texttt{med\_3} y 2~ms restantes de \texttt{ASI/MET}) y luego ejecuta su sección de 3~ms: en total, 17~ms. Esa cota es el resultado de la misma recurrencia que la Ecuación~\eqref{eq:espera}. La carga no crea la inversión; determina su magnitud, y el plazo de 125~ms solo se rompe cuando la magnitud la supera.
-
-La condición latente fue el proceso de prueba. Las pruebas previas al lanzamiento se hicieron con el ``mejor caso'' de tasas de datos y actividades científicas. Reeves afirma que el problema se había visto antes del aterrizaje, pero no se reprodujo y se priorizó el software de entrada y aterrizaje \cite{reeves1997mars}. La lección de Reeves es explícita: al usar software comercial hay que conocer cómo funciona.
-
-Desde la teoría, el resultado es el esperado. Sin herencia, el bloqueo de una tarea alta por una baja puede incluir todas las expropiaciones de las intermedias. Con herencia, las intermedias no pueden expropiar a la poseedora y el bloqueo queda acotado por la sección crítica \cite{sha1990priority}. Pathfinder no violó la teoría: funcionó con una configuración que la sacó de sus hipótesis.
-
-La causa tiene tres niveles: el inmediato es la opción del mutex; el habilitante es la carga de tareas medias; el latente es el proceso de prueba y la confianza en el valor por defecto. Los tres deben estar presentes para que el fallo se manifieste.
-
-\subsection{Cómo falló}
-\label{sec:como}
-
-La Tabla~\ref{tab:secuencia} reproduce la secuencia del escenario S1 con los instantes de la traza.
+Pasando a los resultados de nuestra simulación, la Tabla~\ref{tab:resultados} resume las cuatro configuraciones base. Calculamos el tiempo máximo de respuesta solo con los trabajos que lograron terminar. En S1, los trabajos sin choque terminan en 5,1~ms, pero tres trabajos quedan cortados sin completar. Si miráramos únicamente los trabajos que terminaron, el fallo pasaría totalmente desapercibido. S0 tiene una espera máxima de 14~ms y una respuesta máxima de 19,1~ms. En S2, al activar la herencia con la misma carga de S1, la espera máxima baja a 2~ms. Por último, S3 registra 0~ms de espera mientras la escritura sigue consumiendo CPU.
 
 \begin{table}[t]
-\caption{Secuencia del fallo en S1 (tiempos de la traza, en ms).}
-\label{tab:secuencia}
-\centering
-\footnotesize
-\begin{tabular}{c p{4.6cm} c}
-\toprule
-\textbf{t (ms)} & \textbf{Evento} & \textbf{Prio.} \\
-\midrule
-499,0 & \texttt{ASI/MET} adquiere \texttt{select\_mutex} & 7 \\
-500,0 & \texttt{bc\_sched} expropia a \texttt{ASI/MET} & 1 \\
-500,1 & \texttt{bc\_dist} intenta el mutex y se bloquea & 3 \\
-507,1 & \texttt{med\_3} inicia su ráfaga de 150~ms & 6 \\
-625,0 & \texttt{bc\_sched} detecta que \texttt{bc\_dist} no terminó y ordena el reset & 1 \\
-625,1 & \texttt{bc\_dist} obtiene el mutex, que el reset había liberado & 3 \\
-733,2 & \texttt{ASI/MET} intenta liberar el mutex; el reset lo había invalidado (\texttt{UNWIND}) & 7 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-El ciclo normal del bus tiene cinco instantes: el bus arranca en el límite de 8~Hz, el tráfico de 1553 termina y despierta a \texttt{bc\_dist}, \texttt{bc\_dist} distribuye los datos, \texttt{bc\_sched} prepara el ciclo siguiente y comprueba que \texttt{bc\_dist} haya terminado. El fallo ocurre cuando esa comprobación falla. El reset no es un accidente: es la reacción prevista ante un incumplimiento de plazo. Reinicializa hardware y software, interrumpe las actividades comandadas desde Tierra y retrasa el resto de la jornada; los datos ya recogidos en RAM se conservan si no se pierde la alimentación \cite{reeves1997mars}.
-
-En el modelo, el reset tiene además un efecto concreto: libera el mutex por la fuerza, y \texttt{bc\_dist} lo obtiene a 625,1~ms. El sistema se recupera porque el watchdog rompe el bloqueo, no porque la causa desaparezca. El fallo se repite en cada ciclo en que se cumple la condición de carga. Esa diferencia entre \emph{recuperación} y \emph{corrección} es una de las lecciones centrales del caso.
-
-La intermitencia tiene una explicación cuantitativa. El reinicio no depende de un instante fijo, sino de que la espera de \texttt{bc\_dist} supere 119,9~ms. Con el WCET de \texttt{med\_3} en 75~ms, la espera es de 115~ms y no hay reinicio; con 80~ms, la espera es de 123~ms y sí lo hay. Una prueba de ``mejor caso'' con carga por debajo del umbral no podía revelar el fallo. Esta es la razón por la que no se detectó antes del lanzamiento.
-
-La Figura~\ref{fig:timeline} compara S1 y S2 en la misma escala temporal.
-
-\begin{figure*}[t]
-\centering
-\begin{tikzpicture}[x=0.085cm,y=0.72cm,font=\scriptsize,>=latex]
-% Panel S1
-\node[left] at (492,4) {\textbf{S1}};
-\node[left] at (492,3.4) {\texttt{ASI/MET}};
-\node[left] at (492,2.6) {\texttt{med\_3}};
-\node[left] at (492,1.8) {\texttt{bc\_dist}};
-\node[left] at (492,1.0) {\texttt{bc\_sched}};
-\draw[->] (495,0.4) -- (640,0.4) node[right] {ms};
-\foreach \t in {500,525,550,575,600,625} \draw (\t,0.45)--(\t,0.35) node[below]{\t};
-\fill[red!40] (499,3.1) rectangle (500.1,3.7);
-\fill[gray!25] (500.1,3.1) rectangle (625,3.7);
-\fill[orange!45] (507.1,2.3) rectangle (625,2.9);
-\fill[red!40] (500.1,1.5) rectangle (625,2.1);
-\fill[blue!35] (625,0.7) rectangle (628,1.3);
-\draw[red,thick,dashed] (625,0.3) -- (625,4.0) node[above,black] {reset};
-\node[anchor=west,font=\tiny] at (500.2,3.9) {toma el mutex};
-\node[anchor=west,font=\tiny] at (500.2,1.15) {bloqueada};
-\node[anchor=west,font=\tiny] at (507.3,2.95) {ráfaga};
-% Panel S2
-\begin{scope}[yshift=-5.2cm]
-\node[left] at (492,4) {\textbf{S2}};
-\node[left] at (492,3.4) {\texttt{ASI/MET}};
-\node[left] at (492,2.6) {\texttt{med\_3}};
-\node[left] at (492,1.8) {\texttt{bc\_dist}};
-\node[left] at (492,1.0) {\texttt{bc\_sched}};
-\draw[->] (495,0.4) -- (640,0.4) node[right] {ms};
-\foreach \t in {500,525,550,575,600,625} \draw (\t,0.45)--(\t,0.35) node[below]{\t};
-\fill[green!40] (499,3.1) rectangle (502.1,3.7);
-\fill[orange!45] (514.1,2.3) rectangle (625,2.9);
-\fill[green!40] (500.1,1.5) rectangle (505.1,2.1);
-\fill[blue!35] (625,0.7) rectangle (628,1.3);
-\node[anchor=west,font=\tiny] at (502.3,3.9) {hereda P3};
-\node[anchor=west,font=\tiny] at (500.3,1.15) {5 ms};
-\node[anchor=west,font=\tiny] at (625.5,1.15) {sin reset};
-\end{scope}
-\end{tikzpicture}
-\caption{Timeline comparada de la traza. (a) S1: \texttt{ASI/MET} queda bloqueada dentro de la sección crítica y \texttt{bc\_dist} espera hasta el reset. (b) S2: \texttt{ASI/MET} hereda la prioridad de \texttt{bc\_dist}, libera el mutex a 502,1~ms y la sección de \texttt{bc\_dist} termina a 505,1~ms, sin reset. Fuente: \texttt{entornoRTOS/out/s1\_pip\_off.txt} y \texttt{s2\_pip\_on.txt}.}
-\label{fig:timeline}
-\end{figure*}
-
-\subsection{Cómo se solucionó}
-\label{sec:solucion}
-
-El diagnóstico fue posible gracias a una facilidad de traza que el equipo había dejado a bordo por diseño. La herramienta instrumentaba \texttt{pipe}, \texttt{msgQ}, las interrupciones, \texttt{select} y \texttt{tExec}; escribía en buffers circulares y volcaba la información cuando se detectaba el error \cite{reeves1999priority}. Con esa traza, el equipo reprodujo en la réplica de laboratorio el mismo conjunto de actividades y, en menos de 18~horas, aisló la interacción \texttt{pipe()}/\texttt{select()}, la diagnosticó como inversión de prioridades e identificó la corrección \cite{reeves1999priority}.
-
-La corrección consistió en habilitar la herencia en la creación del mutex de \texttt{select()}. La opción se controlaba con una variable global que afectaba a todos los semáforos creados por \texttt{selectLib()}, y no había una forma sencilla de cambiarla solo para el mutex del problema \cite{reeves1999priority}. El equipo evaluó cuatro riesgos: el efecto global del cambio, el impacto en el resto del sistema, la degradación de rendimiento y un posible cambio de comportamiento del propio \texttt{select()}. Wind River analizó los dos últimos y concluyó que el impacto sería mínimo y que el comportamiento no cambiaría mientras hubiera una sola tarea esperando por descriptor \cite{reeves1999priority}. El equipo verificó los dos primeros con análisis y pruebas. La lección es que una corrección de una línea puede tener alcance global y exige tanta validación como el fallo que corrige.
-
-El modelo confirma el mecanismo. En S2, \texttt{ASI/MET} adquiere el mutex a 499~ms, \texttt{bc\_dist} se bloquea a 500,1~ms, \texttt{ASI/MET} hereda la prioridad 3 y libera el mutex a 502,1~ms. La sección crítica de \texttt{bc\_dist} termina a 505,1~ms y la distribución completa a 507,1~ms, antes del siguiente ciclo. El bloqueo máximo baja de 125~ms a 5~ms. Con herencia, el bloqueo queda acotado por el trabajo que resta al dueño (como máximo 3~ms de sección crítica) más la sección crítica propia de \texttt{bc\_dist} (3~ms), lo que da un límite de 6~ms; el valor medido, de 5~ms, es consistente con él. Este argumento es el de Sha et al. para un único recurso \cite{sha1990priority}.
-
-En S3, donde \texttt{ASI/MET} y \texttt{bc\_dist} usan mutex separados, \texttt{bc\_dist} obtiene su mutex a 500,1~ms y lo libera a 503,1~ms. Su bloqueo es de 3~ms, que es solo su propia sección crítica. La comparación aísla la causa: no es la carga por sí sola, sino el recurso compartido sin herencia.
-
-PCP ofrece otra vía para el mismo problema: un techo estático por recurso en lugar de una herencia dinámica \cite{sha1990priority}. Brau modela un caso análogo con un conjunto de siete tareas y ensaya ese protocolo como contrafactual \cite{brau2017integration}. El contrafactual de Brau no es la corrección real de Pathfinder, que habilitó la herencia en los semáforos de \texttt{select()}, pero ilustra que la elección del protocolo es una decisión de diseño separable de la carga.
-
-\subsection{Validación y sensibilidad}
-\label{sec:validacion}
-
-La Tabla~\ref{tab:resultados} resume los cuatro escenarios de referencia.
-
-\begin{table}[t]
-\caption{Resultados de los escenarios (dos segundos simulados). El bloqueo censurado termina con el reset.}
+\caption{Resultados de quince trabajos por escenario (en milisegundos).}
 \label{tab:resultados}
 \centering
 \footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{c c c c c c}
+\begin{tabular}{lrrrr}
 \toprule
-\textbf{Esc.} & \textbf{PIP} & \textbf{Mutex} & \textbf{med\_3} & \textbf{Reinic.} & \textbf{Bloq. (ms)} \\
+Esc. & A tiempo & Incumpl. & Espera máx. & $R$ máx.$^{b}$\\
 \midrule
-S0 & off & compartido & 5 & 0 & 17,0 \\
-S1 & off & compartido & 150 & 3 & $\geq$125,0 (cens.) \\
-S2 & on & compartido & 150 & 0 & 5,0 \\
-S3 & off & separados & 150 & 0 & 3,0 \\
-\bottomrule
+\input{docs/rtos/escenarios}
+\end{tabular}
+\par\smallskip
+\parbox{\columnwidth}{\footnotesize $^{a}$ En tres trabajos, la medición se cortó en el chequeo. Los demás tomaron el mutex sin espera. $^{b}$ Solo trabajos terminados.}
+\end{table}
+
+\begin{table}[t]
+\caption{Eventos del trabajo 4 (tiempo absoluto en milisegundos). Un guion indica que el evento no ocurrió completo.}
+\label{tab:secuencia}
+\centering
+\begin{tabular}{lrr}
+\toprule
+Evento & S1 & S2\\
+\midrule
+\input{docs/rtos/secuencia}
 \end{tabular}
 \end{table}
 
-El barrido de la Figura~\ref{fig:barrido} confirma que la relación entre carga y bloqueo es la que predice la Ecuación~\eqref{eq:espera}. Cada punto medido coincide con el valor analítico $w+3$~ms, y en los puntos sin reinicio la diferencia es nula. El primer reinicio aparece entre 79 y 80~ms. A 80~ms, la simulación reporta 126,1~ms: el mutex llega a \texttt{bc\_dist} a 623,1~ms, como predice $w=123$~ms, pero el reset a 625,0~ms llega antes de que termine la distribución, y el ciclo de reinicio añade 0,1~ms. La predicción no se usó para ajustar el modelo; se calculó antes de ejecutar 79 y 80~ms, y se confirmó en ambos casos.
+En detalle, en S1 ASI/MET toma el mutex a los 499~ms. A los 500~ms, \texttt{bc\_sched} la desaloja de la CPU y libera el cuarto trabajo de distribución. La solicitud del mutex llega a los 500,1~ms y \texttt{bc\_dist} queda bloqueada, mientras las tareas medias toman el procesador y \texttt{med\_3} arranca su ráfaga a los 507,1~ms. Como muestra la Tabla~\ref{tab:secuencia}, al no aparecer una hora de toma en S1 vemos que la tarea seguía esperando a los 625~ms; allí el chequeo marca el fallo y cancela el cuarto trabajo. Cuando \texttt{bc\_dist} vuelve a usar el mutex a los 625,1~ms ya corresponde al quinto trabajo, lo que evita confundir un trabajo cancelado con su sucesor. En cambio, en S2 ASI/MET hereda la prioridad 3 a los 500,1~ms, termina sus 2~ms pendientes y suelta el mutex a los 502,1~ms. Así, \texttt{bc\_dist} termina de notificar a los 505,1~ms y finaliza el trabajo a los 507,1~ms, mucho antes del chequeo de los 625~ms, momento en que ASI/MET recupera su prioridad base. La clave está en qué tarea puede usar la CPU mientras \texttt{bc\_dist} espera, aunque el planificador siga aplicando exactamente la misma regla de prioridad. En S1 los tres fallos ocurren a los 625, 1125 y 1625~ms porque así están alineadas las cargas cada 500~ms; tras cada cancelación en el simulador, ASI/MET continúa y al liberar el recurso ya anulado aparece como \texttt{UNWIND}, repitiéndose el mismo cruce.
+
+Para ver con claridad qué ocurre en esos primeros milisegundos, la Fig.~\ref{fig:cpu} muestra paso a paso el uso de la CPU entre 499 y 512~ms según nuestras trazas. En ambos escenarios ASI/MET ejecuta 1~ms bajo el mutex antes de que a los 500~ms pase el procesador a \texttt{bc\_sched} durante 0,1~ms. Enseguida, cuando \texttt{bc\_dist} pide el mutex, no consume tiempo mayor a cero de CPU porque pide el recurso y se suspende en ese mismo instante simulado; por eso no aparece ninguna barra azul en ese punto.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=.62cm,y=.84cm,font=\footnotesize]
+\node[left] at (0,1.21) {S1 sin herencia};
+\node[left] at (0,.21) {S2 con herencia};
+\input{docs/rtos/cpu}
+\draw[->] (0,-.20) -- (13.4,-.20) node[right]{ms};
+\foreach \x/\t in {0/499,1/500,3/502,5/504,7/506,9/508,11/510,13/512}
+  \draw (\x,-.20) -- (\x,-.30) node[below]{\t};
+\filldraw[fill=teal!35,draw=black!55] (0,-1.05) rectangle (.35,-.83);
+\node[right] at (.40,-.94) {ASI/MET};
+\filldraw[fill=violet!60,draw=black!55] (2.50,-1.05) rectangle (2.85,-.83);
+\node[right] at (2.90,-.94) {\texttt{bc\_sched}};
+\filldraw[fill=blue!55,draw=black!55] (5.30,-1.05) rectangle (5.65,-.83);
+\node[right] at (5.70,-.94) {\texttt{bc\_dist}};
+\filldraw[fill=orange!45,draw=black!55] (8.10,-1.05) rectangle (8.45,-.83);
+\node[right] at (8.50,-.94) {Tareas de prioridad intermedia};
+\end{tikzpicture}
+\caption{Uso de la CPU en la simulación durante la colisión (intervalos con tiempo mayor a cero). La solicitud de \texttt{bc\_dist} es instantánea y figura en la Tabla~\ref{tab:secuencia}; el chequeo que falla en S1 ocurre a los 625~ms, fuera de esta ampliación.}
+\label{fig:cpu}
+\end{figure*}
+
+Los bloques tras la solicitud muestran dos órdenes de ejecución opuestos. En S1, la CPU atiende primero a las tareas medias aunque \texttt{bc\_dist} tenga mayor prioridad, porque no puede correr mientras espera el mutex. En S2, la solicitud sube la prioridad efectiva de ASI/MET, de modo que la CPU termina primero la sección crítica pendiente y luego ejecuta a \texttt{bc\_dist}, dejando las tareas medias para después. Como esta diferencia se ve antes de llegar al fallo, sirve para diagnosticar el problema con trazas cortas si registramos cuándo se pide y se transfiere el mutex. Aclaramos que este orden es propio de nuestra simulación: en los informes de Reeves algunas tareas medias ya venían corriendo antes de activar \texttt{bc\_dist}, mientras nosotros acercamos su activación al inicio del ciclo, de modo que el supervisor interrumpe primero a ASI/MET. La correspondencia válida está en la dependencia sobre el mutex y su efecto durante la espera, sin pretender que el instante exacto del primer desalojo sea idéntico al del vuelo real \cite{reeves1997mars}.
+
+Al variar la carga de \texttt{med\_3} desde 5 hasta 150~ms, la Fig.~\ref{fig:barrido} compara cuánto espera el cuarto trabajo para obtener el mutex frente a los casos donde la espera se corta en el chequeo. En S1, conforme sube $m$, cada nueva llegada de tareas medias introduce un salto en la espera. En los once valores donde el cuarto trabajo sí tomó el mutex, el tiempo medido en la traza coincidió exacto con nuestra ecuación: ocho completaron a tiempo y tres lograron tomar el mutex pero fueron cancelados porque les faltaba ejecutar su parte. En cambio, para $m=100$, $125$ y $150$~ms la espera quedó cortada por el reinicio tras transcurrir 124,9~ms desde la solicitud.
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[x=0.074cm,y=0.0300cm,font=\scriptsize,>=latex]
-% Ejes
-\draw[->] (0,0) -- (104,0);
-\node[font=\tiny] at (50,-16) {\texttt{med\_3} (ms)};
-\draw[->] (0,0) -- (0,170) node[above,yshift=2pt] {bloqueo (ms)};
-\foreach \x in {0,25,50,75,100} \draw (\x,-1.5) -- (\x,0) node[below,yshift=-1pt] {\x};
-\foreach \y in {0,50,100,150} \draw (-1.5,\y) -- (0,\y) node[left,xshift=-1pt] {\y};
-% Reset
-\draw[red,dashed,thick] (0,125) -- (101,125);
-\node[red,anchor=south west,font=\tiny] at (1,126) {reset (625 ms)};
-% Umbral
-\draw[dotted] (79.5,0) -- (79.5,160);
-\node[anchor=north,font=\tiny] at (79.5,160) {umbral 79--80};
-% Analítico sin reinicio
-\draw[thick,blue!70!black] (5,17) -- (10,22) -- (15,34) -- (20,39) -- (25,47) -- (30,52) -- (35,61) -- (40,69) -- (45,74) -- (50,86) -- (55,91) -- (60,96) -- (65,101) -- (70,113) -- (75,118) -- (79,122);
-% Analítico con reinicio (hipotético)
-\draw[blue!70!black,dotted,thick] (79,122) -- (80,126) -- (85,135) -- (90,140) -- (95,148) -- (100,157);
-% Medidos
-\foreach \p in {(5,17),(10,22),(20,39),(30,52),(50,86),(75,118),(79,122)} \fill[blue!70!black] \p circle (1.3);
-\fill[red] (80,126.1) circle (1.3);
-\draw[thick,fill=white] (100,125) circle (1.3);
+\begin{tikzpicture}
+\begin{axis}[
+width=\columnwidth, height=5.6cm, xlabel={Costo de \texttt{med\_3} (ms)},
+ylabel={Espera del mutex (ms)},xmin=0,xmax=158,ymin=0,ymax=242,
+tick label style={font=\scriptsize},label style={font=\footnotesize},
+legend style={font=\scriptsize,at={(0.03,0.97)},anchor=north west,draw=none},
+unbounded coords=discard,grid=major,grid style={gray!20}]
+\addplot[blue!75!black,only marks,mark=*,mark size=1.8pt]
+ table[col sep=comma,x=carga,y=espera] {docs/rtos/s1.csv};
+\addlegendentry{S1 observada}
+\addplot[blue!75!black,only marks,mark=o,mark size=2.3pt]
+ table[col sep=comma,x=carga,y=prediccion] {docs/rtos/s1.csv};
+\addlegendentry{Punto fijo en S1}
+\addplot[red!75!black,only marks,mark=triangle*,mark size=2.5pt]
+ table[col sep=comma,x=carga,y=cota] {docs/rtos/s1.csv};
+\addlegendentry{S1 cortada}
+\addplot[teal!70!black,only marks,mark=square*,mark size=1.5pt]
+ table[col sep=comma,x=carga,y=espera] {docs/rtos/s2.csv};
+\addlegendentry{S2 con herencia}
+\end{axis}
 \end{tikzpicture}
-\caption{Bloqueo de \texttt{bc\_dist} frente al WCET de \texttt{med\_3} en S1 (sin herencia). Círculos: simulación. Línea continua: cálculo analítico sin reinicio. Línea punteada: continuación analítica con reinicio. Círculo vacío: bloqueo $\geq$125~ms, censurado por el reset. Datos: \texttt{barrido\_med3.csv} y \texttt{analitico\_med3.csv} en \texttt{entornoRTOS/resultados}.}
+\caption{Espera del cuarto trabajo al variar el costo de \texttt{med\_3}. Los triángulos marcan esperas cortadas por el \emph{watchdog}, y los círculos huecos después del chequeo muestran el cálculo teórico extendido. Elaborada desde \texttt{barrido\_v2.csv}.}
 \label{fig:barrido}
 \end{figure}
 
-La validación completa incluye las pruebas de la Tabla~\ref{tab:validacion}.
+Justo en el límite entre cumplir y fallar, con $m=79{,}899$~ms medimos una espera de 119,899~ms y un fin a los 624,999~ms. Al subir apenas un microsegundo a $m=79{,}900$~ms, una activación de \texttt{med\_1} a los 620~ms ganó prioridad frente a la liberación pendiente de ASI/MET: la espera saltó a 122,900~ms, el mutex llegó a los 623~ms pero a \texttt{bc\_dist} aún le quedaban 5~ms por ejecutar cuando saltó el chequeo a los 625~ms. Ese par de ejecuciones explica el salto dentro de la ventana y muestra por qué debemos comprobar tanto cuándo se toma el mutex como cuándo termina la tarea. Asimismo, las pruebas con secciones críticas largas confirmaron que terminar justo en los 125~ms o después cuenta como fallo en nuestra regla estricta, sin pretender que esta precisión de microsegundos iguale los relojes históricos de la nave.
+
+Para comprobar la sensibilidad frente a otros parámetros, en la Tabla~\ref{tab:fases} cruzamos distintas fases de ASI/MET y cargas de \texttt{med\_3} para S1 sin herencia. Con carga de 150~ms vimos fallos en tres de las siete fases probadas (497, 498 y 499~ms), mientras que con 495 y 500~ms no falló ninguna vez. Esto pasa porque si ASI/MET termina antes de que \texttt{bc\_dist} pida el mutex no hay bloqueo largo, y si las tareas altas corren antes cambia el orden de acceso; en otras palabras, la carga alta por sí sola no basta para que falle si ASI/MET no tiene el mutex en el momento clave. Por otro lado, la Tabla~\ref{tab:params} muestra qué pasa al cambiar el costo de la sección crítica de ASI/MET o los períodos de las tareas medias. Con $m=79$~ms, subir la sección crítica de 3 a 5~ms pasa el resultado de cero a tres fallos, y lo mismo ocurre si acortamos $T_1$ de 20 a 15~ms o $T_2$ de 25 a 20~ms. En sentido contrario, con $m=80$~ms alargar cualquiera de los dos períodos permite que terminen todos los trabajos al entrar menos interferencia.
 
 \begin{table}[t]
-\caption{Resumen de validación (\texttt{entornoRTOS/resultados/README.md}).}
-\label{tab:validacion}
+\caption{Incumplimientos en quince trabajos al variar fase y carga en S1 (en milisegundos). En S2 tuvimos cero fallos en las 28 combinaciones.}
+\label{tab:fases}
+\centering
+\begin{tabular}{rrrrr}
+\toprule
+Fase & $m=5$ & $m=79$ & $m=80$ & $m=150$\\
+\midrule
+\input{docs/rtos/fases}
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Incumplimientos en quince trabajos en S1 al cambiar un parámetro (en milisegundos; $C_A$ es la sección crítica de ASI/MET). Con herencia (S2) no hubo fallos.}
+\label{tab:params}
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Parám. & Valor & $m=79$ & $m=80$ & $m=150$\\
+\midrule
+\input{docs/rtos/parametros}
+\end{tabular}
+\end{table}
+
+En total corrimos 61 pruebas de sensibilidad por modo, que agrupan 52 configuraciones distintas porque repetimos los valores base en varios bloques. Sin herencia, 20 configuraciones distintas tuvieron fallos (26 corridas en total), mientras que las mismas 52 configuraciones con herencia cumplieron en el tiempo observado. Aclaramos que estos números solo cuentan casos de prueba del simulador y no indican qué tan probable era el fallo en Marte. Además, en la prueba límite donde alargamos a propósito el tiempo pendiente de ASI/MET vimos que incluso con herencia se puede fallar si el trabajo que falta supera el tiempo disponible.
+
+Finalmente, comprobamos si cambiar la duración total o el tamaño del paso altera los resultados. Al correr simulaciones de 2, 4 y 8~s (15, 31 y 63 trabajos por escenario), S1 registró 3, 7 y 15 fallos respectivamente, mientras S0, S2 y S3 no tuvieron ninguno y mantuvieron exactamente las mismas marcas de tiempo en los trabajos comunes. En los 104 pares de prueba (52 configuraciones por dos modos) tampoco cambió si fallaban o no al pasar de 2 a 8~s. Asimismo, el punto límite base dio el mismo resultado con pasos de 50, 10 y 1~$\mu$s (Tabla~\ref{tab:frontera}): en la fase de 498.999~$\mu$s todos cumplieron (con esperas de 119.850, 119.890 y 119.899~$\mu$s) y en 499.001~$\mu$s todos fallaron, mientras S2 cumplió en todos los casos. La diferencia máxima al cambiar el paso fue de 49~$\mu$s, sin alterar si el trabajo cumplía o no, aunque mover la fase un microsegundo sí cambió el resultado.
+
+\begin{table}[t]
+\caption{Límite de cumplimiento del cuarto trabajo en S1 con pasos de 50, 10 y 1~$\mu$s (tiempos simulados en $\mu$s).}
+\label{tab:frontera}
+\centering\small
+\begin{tabular}{r r r l}
+\toprule
+Carga & Espera & Fin absoluto & Resultado \\
+\midrule
+\input{docs/rtos/frontera}
+\end{tabular}
+\end{table}
+
+\section{Discusión}
+\label{sec:discusion}
+
+Con respecto a nuestra primera pregunta de investigación (RQ1), la causa directa del fallo fue la inversión de prioridades que provocó el mutex interno de \texttt{select()} sin herencia. El problema apareció porque se juntaron tres factores: ASI/MET tenía el mutex, el distribuidor de mayor prioridad lo pidió y las tareas intermedias no dejaron que ASI/MET avanzara \cite{reeves1997mars,reeves1999priority}. Sin herencia, la espera puede durar mucho más que la sección crítica; así, el planificador funciona según sus reglas y aun así el sistema pierde un plazo por culpa de esa dependencia. Para aislar esta causa, comparamos S0 y S1 con el mismo mutex y la misma configuración: S0 esperó un poco y cumplió con carga baja, mientras S1 seguía esperando cuando llegó el chequeo. Luego, en S3 mantuvimos la carga alta de S1 pero quitamos el mutex compartido, y la espera desapareció por completo aunque seguían corriendo todas las tareas medias. Esto comprueba en el simulador que el fallo necesita la competencia por ese recurso, mientras que los informes de Reeves confirman que en Marte ocurrió exactamente por la opción con que se creaba el semáforo. Esto nos deja una lección práctica de diseño: quien programa la aplicación puede no enterarse de que existe un mutex escondido dentro de una biblioteca al llamar a \texttt{pipeWrite()} o \texttt{select()}, por lo que conviene revisar toda la cadena hasta los recursos internos y comprobar qué protocolo tienen activado en la versión final que se instala. Esta idea conecta con los estudios sobre acceso a la planificación y verificación estática de código de bajo nivel \cite{serra2021retif,manjunath2024framework}, que cubren distintas partes del sistema donde puede nacer un retraso.
+
+En relación con RQ2, en Marte el fallo se notó porque \texttt{bc\_dist} no terminaba a tiempo antes del siguiente chequeo de \texttt{bc\_sched}. Los 125~ms marcan el ciclo del bus, aunque en vuelo el tiempo libre del distribuidor también dependía de cuándo acababa el tráfico y cuándo empezaba la preparación del siguiente ciclo \cite{reeves1997mars}. En nuestro simulador usamos una ventana fija de 125~ms desde la liberación, descontando el arranque y el trabajo propio de la tarea para saber cuánto puede esperar. Los 124,9~ms medidos hasta el reinicio se cuentan desde la solicitud del mutex, pero para cumplir hace falta además tiempo para terminar la sección crítica y repartir los datos. Como el \emph{watchdog} convierte el retraso en un reinicio, si la espera se corta a la mitad solo podemos asegurar un tiempo mínimo medido. Por otro lado, la corrida de 79,900~ms muestra el caso contrario: allí la tarea sí alcanzó a tomar el mutex y sabemos su espera exacta, pero igual falló porque le faltaba tiempo de CPU. Por eso, cuando revisamos plazos conviene guardar aparte cuándo se toma el recurso y cuándo termina la tarea, ya que un solo promedio por llamada mezclaría estos fallos con los intentos nuevos tras un reinicio. En el vuelo real, detectar y reiniciar solo recuperaba el equipo, mientras cambiar la opción del mutex atacaba la raíz \cite{reeves1997mars,reeves1999priority}; en nuestro simulador el reinicio mantiene el calendario para poder repetir el choque en los quince trabajos sin modelar la disponibilidad completa de la nave ni las tareas científicas aplazadas.
+
+Sobre RQ3, Reeves relata que activar la herencia en los semáforos de \texttt{select()} resolvió el problema y describe cómo evaluaron el cambio antes de enviarlo \cite{reeves1999priority}. Nuestro experimento respalda ese relato mostrando cómo, bajo la misma carga alta de S1 y S2, prestar la prioridad cambia el orden de ejecución: en cuanto \texttt{bc\_dist} pide el mutex, ASI/MET sube de prioridad, corre por encima de las tareas medias, termina sus 2~ms pendientes y suelta el recurso, dejando tiempo suficiente para que la tarea crítica complete su trabajo, tal como predice la teoría para un solo recurso \cite{sha1990priority}. Sin embargo, activar la herencia no evita tener que calcular tiempos, porque igual hace falta ejecutar la sección crítica pendiente y cualquier tarea más prioritaria que la prioridad heredada todavía puede interrumpir. Al comparar nuestras pruebas base con los casos extremos de empate vemos que S2 frena a las tareas medias, pero si el trabajo restante supera el margen igual se pierde el plazo, por lo que conviene acompañar la herencia con análisis de tiempos y fases. Frente a otros mecanismos, el intercambio de prioridades de Dong et al. aplica una idea parecida en arquitecturas con dos sistemas operativos \cite{dong2020build}, y Brau explora el protocolo de techo de prioridad sobre un modelo de este caso \cite{brau2017integration}; nuestros resultados en S2 responden de forma directa al efecto de la herencia sobre un único recurso conocido, sin probar qué pasaría con varios mutex anidados ni con varios núcleos.
+
+En cuanto a los límites y validez de nuestro trabajo, elegimos métricas pensadas directo para las preguntas: medimos por separado la espera hasta tomar el mutex y el cumplimiento al chequeo, evitando confundir con bloqueo los 3~ms propios de trabajo sin choque, y en cada comparación cambiamos solo una variable manteniendo lo demás fijo. Los valores históricos los tomamos principalmente de los dos artículos de Reeves; como ambos provienen del mismo equipo y no hay trazas completas del vuelo real ni los tiempos exactos de CPU que tenía el ordenador de Marte, nuestros costos y eventos simplifican el bus, el hardware y las llamadas a \texttt{select()}, permitiendo reproducir el mecanismo siempre igual sin pretender calibrar tiempos físicos de la nave. Asimismo, al variar el paso de reloj entre 50, 10 y 1~$\mu$s confirmamos el mismo punto límite base, pero mover la fase un microsegundo generó cambios de espera de hasta 49~$\mu$s; esa cifra describe solo la diferencia medida en esos casos, igual que correr las pruebas hasta ocho segundos tampoco descarta fallos posteriores fuera de los valores que probamos. Un motor que atienda cada despertar exacto dentro de una ráfaga permitiría afinar aún más el cálculo. Para auditar un RTOS actual, el caso nos enseña a revisar las prioridades efectivas junto con el mapa de recursos compartidos, probar distintas combinaciones de fase y carga, y separar en las trazas quién tiene el recurso y cuándo termina el trabajo, conectando estas pruebas con herramientas modernas de latencia \cite{deoliveira2025timerlat,sha1990priority} sin trasladar de forma directa los números de la misión espacial.
+
+\section{Conclusiones}
+\label{sec:conclusiones}
+
+En respuesta a RQ1, los informes del vuelo y nuestra simulación muestran que el fallo se debió a un mutex interno de \texttt{select()} creado sin herencia de prioridad. Al quedar desalojada ASI/MET mientras retenía ese recurso, \texttt{bc\_dist} se bloqueó al intentar escribir en el \emph{pipe}, permitiendo que tareas de prioridad media retrasaran a ASI/MET y, de rebote, a la distribución crítica. Nuestros escenarios comprobaron esta cadena al aumentar la carga y al quitar el mutex compartido.
+
+Para RQ2, el chequeo de \texttt{bc\_sched} detectó que la distribución previa seguía incompleta al empezar el siguiente ciclo, lo que en vuelo disparó el reinicio del ordenador. En el escenario S1 tuvimos tres fallos en quince trabajos, con esperas de al menos 124,9~ms cortadas antes de poder tomar el mutex; además, el barrido de carga mostró que una tarea también puede alcanzar el mutex y aun así perder el plazo si le falta tiempo de CPU para terminar.
+
+Para RQ3, activar la herencia de prioridad en el mutex atacó la causa del bloqueo; su aplicación y éxito en Marte están documentados por Reeves, y en nuestro simulador S2 dejó que ASI/MET terminara su parte pendiente a prioridad heredada, bajando la espera máxima a 2~ms con los quince trabajos a tiempo. Confirmamos que la carga y la fase deciden cuándo aparece el fallo sin herencia, que los resultados se mantuvieron al ampliar las pruebas hasta ocho segundos y que el tamaño del paso introdujo variaciones acotadas al mover la fase. Teniendo en cuenta que estas cifras corresponden únicamente al modelo simulado, la principal enseñanza del caso es que ordenar bien las prioridades no alcanza si quedan recursos compartidos sin protección.
+
+\appendices
+\section{Protocolo de reproducción}
+
+Nuestro paquete de reproducción reúne el código fuente, las configuraciones, las pruebas, las tablas y los fragmentos LaTeX del experimento. Desde la carpeta \texttt{entornoRTOS/}, en Linux x86-64 con un compilador C y Python~3, regeneramos todo ejecutando \texttt{make clean robustez} en cinco pasos:
+
+\begin{enumerate}
+\item Correr \texttt{make clean} y \texttt{make test} para validar cada escenario, los cambios de contexto, los 15 eventos de bus y el determinismo de S1.
+\item Correr \texttt{make all-scenarios} y \texttt{python3 tests/validate\_traces.py} para reconstruir las trazas y validar los eventos.
+\item Correr \texttt{python3 tests/experimentos.py} para generar los cinco CSV principales y comprobar el cálculo teórico, la regla de empate y los conteos por trabajo.
+\item Calcular los conteos únicos y las tres tablas de robustez mediante los scripts Python del objetivo \texttt{robustez}.
+\item Correr \texttt{python3 tests/figuras.py} para generar las tablas y series desde los CSV y compilar \texttt{main.tex} con el flujo \LaTeX--Bib\TeX.
+\end{enumerate}
+
+\begin{table}[t]
+\caption{Archivos de resultados incluidos en el paquete.}
+\label{tab:artefactos}
 \centering
 \footnotesize
-\begin{tabular}{p{2.1cm}p{3.6cm}p{1.6cm}}
+\begin{tabular}{p{0.41\columnwidth}p{0.48\columnwidth}}
 \toprule
-\textbf{Nivel} & \textbf{Prueba} & \textbf{Resultado} \\
+Archivo & Contenido \\
 \midrule
-Conductual & Firmas exactas de S0--S3 & PASS \\
-Repetibilidad & 10 corridas por escenario & 40/40 idénticas \\
-Variantes & GCC/Clang, \texttt{-O0}/\texttt{-O3}, orden, carga del host & Trazas idénticas \\
-Analítico & Ecuación~\eqref{eq:espera} frente a barrido & Coincide \\
-Trazas & \texttt{validate\_traces.py} & 4/4 PASS \\
-Mutaciones & 10 defectos inyectados & 10/10 detectados \\
-Cobertura & gcov sobre 486 líneas & 89,09\,\% \\
-Memoria & UBSan en \texttt{make test} & Sin errores \\
+\texttt{trabajos.csv} & 60 filas. Marcas y resultados por trabajo S0--S3. \\
+\texttt{escenarios.csv} & Cuatro resúmenes, calculados desde las marcas. \\
+\texttt{barrido\_v2.csv} & 28 ejecuciones. Punto fijo, espera y respuesta del trabajo 4. \\
+\texttt{sensibilidad.csv} & 122 ejecuciones. Fase, carga, sección crítica y períodos. \\
+\texttt{limite\_plazo.csv} & Tres pruebas del límite, con resultados individuales. \\
+\texttt{robustez\_*.csv} & Duración, sensibilidad equivalente y paso: 12, 104 y 30 filas. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Las mutaciones confirman que las pruebas detectan fallos reales: por ejemplo, invertir la herencia de S1 o S2, eliminar \texttt{rtos\_reset()} o falsear el resumen de la traza. La última es relevante: \texttt{make test} pasa, y solo el validador de trazas la detecta. Las variantes de compilación tienen una limitación: los hashes de Clang y de \texttt{-O0}/\texttt{-O3} registran rutas de un directorio temporal, por lo que su reproducción exige regenerarlos desde el repositorio.
+Los CSV guardan todos los tiempos como enteros en microsegundos; una celda vacía indica que la marca no aplica o no ocurrió, mientras que un cero representa una espera nula o un conteo en cero. Para la respuesta máxima tomamos solo los trabajos completados, y en S1 reportamos el tiempo mínimo medido antes de que el \emph{watchdog} corte la espera, mostrando ambos tipos de datos por separado en la Fig.~\ref{fig:barrido}.
 
-El alcance de la confirmación es limitado. El modelo no demuestra que VxWorks se comportara así en Marte; demuestra que el mecanismo descrito por Reeves produce el fallo cuando se cumplen sus condiciones, y que la herencia lo elimina. Es una confirmación causal, no una medición histórica. Tampoco se analizó la sensibilidad a la sección crítica de \texttt{select()} ni a los períodos de \texttt{med\_1} y \texttt{med\_2}, que son supuestos; esos experimentos quedan como trabajo futuro.
+\section{Guía para revisar la cadena causal}
 
-\subsection{Lecciones y discusión}
-\label{sec:lecciones}
+Para revisar RQ1, leemos en el informe de Reeves las secciones de arquitectura y fallo y las comparamos con la Tabla~\ref{tab:mapeo}. Luego buscamos en la traza de S1 el primer \texttt{LOCK} de ASI/MET, seguido de \texttt{PREEMPT}, la solicitud \texttt{DIST\_REQ} y el evento \texttt{WAIT} del distribuidor, ubicando la ráfaga \texttt{BURST} de \texttt{med\_3} mientras \texttt{bc\_dist} espera.
 
-\textbf{La corrección temporal es una propiedad de configuración.} El planificador de VxWorks funcionaba como estaba configurado; el fallo estaba en la configuración de un mutex. ReTiF muestra que el acceso al scheduling es un recurso mediado y configurable; la mediación debe incluir las opciones de sincronización, no solo las prioridades \cite{serra2021retif}.
+Para revisar RQ2, seguimos el trabajo 4 y los eventos \texttt{MISS} y \texttt{RESET} a los 625~ms. El siguiente registro \texttt{DIST\_REL} marca el trabajo 5, mientras la cancelación del trabajo 4 mantiene separado su resultado; además podemos comprobar la espera cortada restando 500,1~ms de 625~ms sin hallar toma previa del mutex.
 
-\textbf{El peor caso de carga importa, y tiene umbral.} El fallo no apareció con la carga nominal, sino con una carga superior a la prevista, y el modelo muestra que el umbral se puede calcular. Esa cuantificación encaja con la línea de He et al., que muestran cuánto recurso se desperdicia al reservar para el peor caso \cite{he2024resource}, y con Guasque et al., que cuantifican cuánto cambia la planificabilidad cuando se modela la contención \cite{guasque2022schedulability}. Probar solo el ``mejor caso'' no es probar el sistema.
+Para revisar RQ3, repetimos la revisión en S2. Allí la marca \texttt{INHERIT} coincide con la solicitud a los 500,1~ms y le asigna prioridad efectiva 3 a ASI/MET, permitiendo que el distribuidor tome el mutex tras liberarse a los 502,1~ms y termine su trabajo a tiempo; todos estos tiempos quedan guardados en el CSV por escenario y número de trabajo.
 
-\textbf{La observabilidad es parte del diseño.} Sin la traza, el equipo no habría reconstruido la secuencia en 18~horas. Timerlat lleva esa idea al Linux actual: mide la latencia por componentes y automatiza el análisis de causas \cite{deoliveira2025timerlat}.
+\section{Matriz de evidencia para la revisión}
 
-\textbf{La recuperación no es corrección.} El watchdog rompió el bloqueo y preservó los datos, pero no eliminó la causa. Un watchdog es una red de seguridad, no un sustituto del análisis de bloqueo. Dong et al. muestran que la inversión reaparece en fronteras RTOS--GPOS y que hace falta un mecanismo explícito para acotarla \cite{dong2020build}.
+La Tabla~\ref{tab:auditoria} resume dónde revisar cada afirmación central, indicando qué dice la fuente histórica de Reeves y dónde comprobar el efecto en las trazas del simulador sin fiarse solo del resumen del programa.
 
-\textbf{Los valores por defecto son decisiones de diseño, y las fuentes deben leerse con cuidado.} La herencia estaba desactivada por rendimiento. Esa decisión puede ser razonable con bloqueos cortos, pero es peligrosa cuando la sección crítica interactúa con tareas intermedias. La verificación de código de bajo nivel \cite{manjunath2024framework} y el aislamiento de hardware \cite{farina2023enabling} son complementos para auditar esos valores. La discusión también exige lectura crítica de las fuentes. Prause et al. afirman que se perdió ciencia ya recopilada \cite{prause2024fatal}; la cuenta de Reeves dice que los datos en RAM se conservaron y que se aplazaron actividades \cite{reeves1997mars}. Este artículo sigue a la fuente primaria y declara la discrepancia. Akesson et al. recuerdan además que la práctica industrial no siempre sigue la agenda académica \cite{akesson2022survey}.
+\begin{table}[t]
+\caption{Trazabilidad de las afirmaciones principales.}
+\label{tab:auditoria}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.21\columnwidth}>{\raggedright\arraybackslash}p{0.31\columnwidth}>{\raggedright\arraybackslash}p{0.37\columnwidth}}
+\toprule
+Afirmación & Fuente documental & Comprobación en simulación \\
+\midrule
+El recurso une una espera de \texttt{select()} con una escritura. &
+Reeves describe las llamadas de ASI/MET y \texttt{bc\_dist} en la sección sobre el fallo \cite{reeves1997mars}. &
+La ruta de escritura pide el mutex de las operaciones de selección. El nombre en \texttt{LOCK} de ASI/MET y \texttt{WAIT} de \texttt{bc\_dist} coincide en S1 y difiere en S3. \\
+La prioridad alta de la tarea que pide el mutex no le permite ejecutar mientras espera. &
+Reeves identifica al distribuidor como la tercera tarea del orden descrito y señala que las intermedias retrasaron a ASI/MET \cite{reeves1997mars}. &
+El estado del sistema tras \texttt{WAIT} registra a \texttt{bc\_dist} como bloqueada. Los despachos posteriores muestran trabajo de prioridad inferior a la suya hasta el chequeo. \\
+El fallo se declara por una distribución pendiente. &
+Reeves describe el chequeo de \texttt{bc\_sched} y el reinicio del computador \cite{reeves1997mars}. &
+\texttt{trabajos.csv} registra tres trabajos pendientes en sus límites. La traza contiene tres pares \texttt{MISS}/\texttt{RESET}, en los mismos instantes. \\
+Habilitar la herencia corrige la dependencia examinada. &
+Reeves informa el cambio de opciones de creación y las pruebas sobre el impacto de la variable global \cite{reeves1999priority}. &
+S2 conserva la carga de S1. Los eventos \texttt{INHERIT}, liberación y adquisición muestran la inversión mitigada. S3 comprueba el efecto de retirar el mutex común. \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-En conjunto, las lecciones dibujan una cadena de configuración: la política define las prioridades, la configuración del mutex define el bloqueo, la carga define si el bloqueo se manifiesta y la observabilidad define si se puede diagnosticar. Pathfinder falló en el segundo eslabón y no tenía una forma sistemática de auditar el primero.
+La Tabla~\ref{tab:auditoria} debe leerse junto con el diccionario de métricas y parámetros del paquete. Las prioridades numéricas y los tiempos de CPU salen de la configuración de la simulación; las afirmaciones sobre el vuelo, de los informes técnicos. En S3 quitamos el mutex común como prueba de control, aunque en el código real dividir un mutex exigiría verificar la integridad y el protocolo de los datos protegidos; en Marte, la solución aplicada fue activar la herencia sobre el recurso existente \cite{reeves1999priority}.
 
-% =========================================================================
-% V. DISCUSIÓN
-% =========================================================================
-\section{Discusión}
-\label{sec:discusion}
-
-\subsection{H1. La causa raíz es una inversión de prioridades no acotada}
-\label{sec:h1}
-
-La primera hipótesis sostiene que la causa raíz fue una inversión de prioridades no acotada, habilitada por la configuración del mutex, y no un error del planificador. Sha et al. formalizan el problema y demuestran que, sin herencia, el bloqueo de una tarea alta puede incluir la interferencia de todas las tareas intermedias; con herencia, queda acotado por la sección crítica \cite{sha1990priority}. El caso de Pathfinder es una instancia empírica de esa predicción: el planificador de VxWorks ejecutaba siempre la tarea lista de mayor prioridad y el fallo apareció en una primitiva de sincronización. La coincidencia con la teoría desplaza la explicación desde el algoritmo hacia la configuración. Dong et al. muestran que el mismo problema reaparece en la frontera entre un RTOS y un GPOS y proponen un \emph{priority-swapping} para acotarlo \cite{dong2020build}. Su solución no es idéntica a la herencia, pero comparte el principio: la tarea que bloquea recibe temporalmente la prioridad de la bloqueada. Esto sugiere que la inversión no es un accidente de un RTOS antiguo, sino una propiedad estructural de los sistemas con recursos compartidos y prioridades. ReTiF añade otra pieza: el acceso a la planificación es un recurso mediado y configurable \cite{serra2021retif}. Sin embargo, su foco está en la admisión y el control de acceso, no en las opciones de sincronización. En Pathfinder la mediación existía, pero la herencia del mutex estaba desactivada. La diferencia es relevante: una auditoría que solo revise prioridades y cuotas de CPU no detectaría el problema. Brau modela un caso análogo y ensaya PCP como contrafactual \cite{brau2017integration}; su ejercicio no es la corrección real, pero muestra que la elección del protocolo es una decisión de diseño separable de la carga.
-
-La traza respalda esa lectura. \texttt{bc\_sched} se activó en el límite de 625~ms, comprobó que \texttt{bc\_dist} no había terminado y ordenó el reset; no hubo un error de despacho ni una tarea de mayor prioridad postergada. El planificador cumplió su contrato. Lo que falló fue la hipótesis de bloqueo acotado: el mutex no ofrecía herencia y la tarea baja no podía avanzar. Esa distinción es importante para la práctica, porque un diagnóstico centrado en el planificador habría llevado a ajustar prioridades, no a revisar la configuración del mutex.
-
-La inversión requirió tres condiciones: una tarea alta, una baja que poseía el recurso y tareas intermedias que llenaran la ventana. El modelo las reproduce y muestra que la tercera es la que convierte una espera breve en un bloqueo de 125~ms. Sin tareas medias, la inversión existe pero no rompe el plazo; por eso el caso no es un fallo permanente en cualquier carga, sino un fallo dependiente de la carga. Esa condición conecta la hipótesis H1 con la H2.
-
-La hipótesis se confirma con un matiz: la causa no es solo la ausencia de herencia, sino la ausencia de una auditoría que conecte la política de planificación con la configuración de los mecanismos de sincronización. Esa es la lección que el caso aporta a la literatura reciente y la razón por la que el análisis de planificabilidad debe incluir el bloqueo, no solo la utilización.
-
-\subsection{H2. El fallo se manifiesta como incumplimiento del ciclo de 125~ms}
-\label{sec:h2}
-
-La segunda hipótesis sostiene que el fallo se manifestó como un incumplimiento del ciclo de 125~ms y un reset del watchdog, y que dependía de la carga de tareas medias. Akesson et al. muestran que la práctica industrial combina RTOS, prioridad fija y planificación cíclica, y que la predictibilidad temporal no es el único criterio de diseño \cite{akesson2022survey}. Ese dato sitúa el caso en un contexto actual: la mayoría de los sistemas no usa EDF ni análisis sofisticados, sino prioridad fija y temporizadores. En ese contexto, un mutex mal configurado puede pasar inadvertido. Guasque et al. cuantifican cómo la contención cambia las cotas de planificabilidad \cite{guasque2022schedulability}; en Pathfinder la contención es un mutex, no memoria compartida, pero la lógica es la misma: un análisis que ignora el bloqueo sobreestima la capacidad del sistema. He et al. muestran que reservar para el peor caso desperdicia recursos y que una asignación más fina recupera hasta un 48,3\,\% \cite{he2024resource}; el caso ilustra el extremo opuesto: no reservar para el peor caso cuesta tres reinicios. Timerlat muestra que la latencia se compone de IRQ, hilo y usuario, y que sin esa descomposición el diagnóstico es ciego \cite{deoliveira2025timerlat}. La traza de Pathfinder es un antecedente de esa idea: el equipo pudo aislar la interacción \texttt{pipe()}/\texttt{select()} en menos de 18 horas porque tenía instrumentación.
-
-La intermitencia observada en Marte se explica por esa función. El reinicio no dependía de un instante fijo, sino de que la espera de \texttt{bc\_dist} superara 119,9~ms. Con \texttt{med\_3} en 75~ms, la espera era de 115~ms y no había reinicio; con 80~ms, era de 123~ms y sí lo había. Esa frontera es la que separa un sistema que funciona de uno que se reinicia, y es la razón por la que las pruebas de ``mejor caso'' no podían revelar el fallo. El modelo no solo reproduce el fallo: predice dónde está la frontera.
-
-El watchdog merece una distinción. Como mecanismo de recuperación, funcionó: liberó el mutex, despertó a las tareas y permitió que el sistema siguiera operando. Como mecanismo de corrección, no funcionó: el fallo se repitió en cada ciclo en que se cumplió la condición. Dong et al. proponen un mecanismo que previene la inversión en la frontera RTOS--GPOS \cite{dong2020build}; la diferencia es la misma que separa la recuperación de la corrección. Un watchdog es una red de seguridad, no un sustituto del análisis de bloqueo.
-
-La implicación práctica es que la carga de prueba debe incluir el peor caso documentado y un margen por encima. Akesson et al. muestran que la industria reconoce la importancia de la predictibilidad temporal, pero no la convierte en el único criterio \cite{akesson2022survey}; el caso recuerda que la carga es un parámetro de diseño, no un detalle de operación. La implicación para la investigación es que los modelos de planificabilidad deben incluir el bloqueo y la carga, y no solo la utilización media.
-
-\subsection{H3. La herencia de prioridad acota el bloqueo y elimina los reinicios}
-\label{sec:h3}
-
-La tercera hipótesis sostiene que la herencia de prioridad acota el bloqueo y elimina los reinicios, y que el control sin mutex compartido confirma la causalidad. Sha et al. demuestran que PIP acota el bloqueo por la sección crítica \cite{sha1990priority}; el modelo mide 5~ms, dentro del límite de 6~ms que se deriva de la sección crítica de \texttt{ASI/MET} y de \texttt{bc\_dist}. La coincidencia entre la cota teórica y la medida experimental es el argumento más fuerte a favor de la hipótesis. Dong et al. proponen \emph{priority-swapping} en lugar de PIP para una frontera RTOS--GPOS \cite{dong2020build}; el principio es el mismo, pero el mecanismo se adapta al contenedor del GPOS. Eso sugiere que la herencia no es la única solución, pero sí la mínima para un mutex interno. Manjunath y Baunach muestran que la verificación de código de bajo nivel puede detectar dependencias de sincronización fallidas \cite{manjunath2024framework}; su enfoque es complementario: la herencia corrige el comportamiento, la verificación audita el código. Farina et al. muestran que el aislamiento de memoria se puede regular con RDT/MBA \cite{farina2023enabling}; es otra capa de aislamiento, no un sustituto de PIP. Salman et al. estudian reservas elásticas \cite{salman2022multiprocessor}; las reservas son otra forma de acotar la interferencia, pero no resuelven la inversión dentro de un mutex.
-
-La corrección tuvo cuatro riesgos que el modelo no captura: el cambio afectaba a todos los semáforos de \texttt{selectLib()}, podía alterar el comportamiento de otros dispositivos, podía degradar el rendimiento y podía interactuar con el propio \texttt{select()}. Reeves documenta que Wind River analizó los dos últimos y que el equipo verificó los dos primeros con análisis y pruebas \cite{reeves1999priority}. Esa asimetría es una lección: una corrección de una línea puede tener un alcance global y exige tanta validación como el fallo que corrige.
-
-Brau ensaya PCP como contrafactual \cite{brau2017integration}; PCP también acota el bloqueo, pero requiere un techo estático por recurso y un análisis previo. Para Pathfinder, PIP era la corrección mínima porque el mutex ya existía y la opción ya estaba disponible; no hacía falta rediseñar el protocolo. Esa economía de la corrección es relevante para la práctica: la solución menos invasiva puede ser la más adecuada si ataca la causa.
-
-El control S3 es el argumento causal más limpio. Si el fallo dependiera de la carga, S3 también fallaría; si dependiera del mutex compartido, S3 no fallaría. S3 no falla y el bloqueo cae a 3~ms, que es la sección crítica propia de \texttt{bc\_dist}. Esa comparación aísla la variable y descarta las explicaciones alternativas. La hipótesis se confirma, y con ella la tesis del artículo: la corrección temporal es una propiedad de configuración y de observabilidad, no solo del algoritmo de planificación.
-
-% =========================================================================
-% VI. CONCLUSIONES
-% =========================================================================
-\section{Conclusiones}
-\label{sec:conclusiones}
-
-\textbf{RQ1.} La causa raíz fue una inversión de prioridades no acotada en el mutex interno de \texttt{select()}, creado sin herencia. La condición habilitante fue una carga de tareas medias superior a la prevista; la condición latente fue un proceso de prueba centrado en el mejor caso y la confianza en el valor por defecto de un componente comercial. El modelo muestra que la inversión existe también con carga baja (17~ms en S0) y que la carga determina si el bloqueo supera el plazo.
-
-\textbf{RQ2.} El fallo se manifestó como un incumplimiento del ciclo de 125~ms. \texttt{bc\_dist} esperó el mutex hasta que el watchdog reinició el sistema. Con \texttt{med\_3} en 80~ms o más, la espera supera los 119,9~ms y se produce el reinicio; con 79~ms o menos, no. El watchdog convirtió un fallo temporal en un reinicio, que recuperó el sistema pero no corrigió la causa.
-
-\textbf{RQ3.} La corrección fue habilitar la herencia en la creación del mutex. El modelo lo confirma: el bloqueo baja de 125~ms (censurado) a 5~ms y los reinicios desaparecen. El control sin mutex compartido, con 3~ms de bloqueo, aísla la causa. La evidencia primaria ---traza, réplica, diagnóstico en menos de 18~horas y análisis de Wind River--- coincide con el contrafactual.
-
-La implicación práctica es que la corrección temporal debe auditarse en tres niveles: la política de planificación, la configuración de los mecanismos de sincronización y la observabilidad. La implicación para la investigación es que los casos históricos se pueden reconstruir con rigor si se contrastan con un modelo ejecutable y con un cálculo analítico. Las limitaciones son las del modelo: no es VxWorks, no emula caché ni pipeline y no reproduce la telemetría. Como trabajo futuro se proponen el análisis de sensibilidad a la sección crítica y a los períodos supuestos, la herencia transitiva y la extensión del modelo a otros RTOS.
-
-% =========================================================================
-% REFERENCIAS BIBLIOGRÁFICAS
-% =========================================================================
+\FloatBarrier
 \bibliographystyle{IEEEtran}
 \bibliography{references}
-
 \end{document}

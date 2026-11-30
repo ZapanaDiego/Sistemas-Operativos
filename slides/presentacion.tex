@@ -10,7 +10,7 @@
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{footline}[frame number]
 
-\title[Sistemas de tiempo real (RTOS)]{Sistemas de tiempo real (RTOS):\\ análisis técnico de la inversión de prioridades en Mars Pathfinder}
+\title[RTOS en Mars Pathfinder]{Sistemas de tiempo real (RTOS)\\ Inversión de prioridades en el módulo de aterrizaje Mars Pathfinder}
 \author{Diego Zapana · Heydy Castillo · Angelica Huaman · Grecia Mamani}
 \institute{Sistemas Operativos · Mg. Maribel Molina Barriga\\Universidad La Salle}
 \date{Noviembre de 2026}
@@ -26,9 +26,10 @@
   \begin{itemize}
     \item Mars Pathfinder aterrizó el 4 de julio de 1997 y desplegó el rover Sojourner.
     \item Días después, el ordenador de vuelo del \emph{lander} comenzó a reiniciarse.
-    \item No era un fallo aleatorio: era una inversión de prioridades no acotada.
+    \item Reeves identificó una inversión de prioridades prolongada por tareas intermedias.
     \item El fallo ocurrió en el \emph{lander}, no en el rover; el \emph{lander} era el enlace de comunicaciones.
   \end{itemize}
+  \vfill\scriptsize Fuentes: NASA, Mars Pathfinder; Reeves (1997), What really happened on Mars?
 \end{frame}
 
 \begin{frame}{Preguntas de investigación}
@@ -43,11 +44,11 @@
   \end{block}
 \end{frame}
 
-\begin{frame}{Por qué falló}
+\begin{frame}{Por qué falló (prioridades del modelo)}
   \begin{itemize}
     \item El mutex interno de \texttt{select()} se creó sin herencia de prioridad.
     \item \texttt{ASI/MET} (prioridad 7) tomó el mutex y fue desalojada antes de liberarlo.
-    \item \texttt{bc\_dist} (prioridad 3) quedó bloqueada esperando el mutex.
+    \item \texttt{bc\_dist} (prioridad 3) esperó el mutex al escribir en el \emph{pipe}.
     \item Las tareas medias (prioridades 4--6) impidieron que \texttt{ASI/MET} avanzara.
   \end{itemize}
   \begin{alertblock}{Cadena causal}
@@ -71,8 +72,8 @@
   \end{tabular}
   \vspace{0.3cm}
   \begin{itemize}
-    \item Bloqueo de \texttt{bc\_dist}: 125~ms.
-    \item Tres reinicios en dos segundos simulados.
+    \item La espera seguía abierta al chequeo: 124,9~ms desde la solicitud.
+    \item Tres trabajos cancelados en dos segundos simulados.
   \end{itemize}
 \end{frame}
 
@@ -103,35 +104,35 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{Resultados}
+\begin{frame}{Resultados del modelo: dos segundos simulados}
   \centering
   \begin{tabular}{c c c c c}
     \toprule
-    \textbf{Esc.} & \textbf{PIP} & \textbf{Mutex} & \textbf{Reinicios} & \textbf{Bloqueo (ms)} \\
+    \textbf{Esc.} & \textbf{PIP} & \textbf{Mutex} & \textbf{Incumpl. / 15} & \textbf{Espera (ms)} \\
     \midrule
-    S0 & off & compartido & 0 & 17,0 \\
-    S1 & off & compartido & 3 & $\geq$125,0 \\
-    S2 & on & compartido & 0 & 5,0 \\
-    S3 & off & separados & 0 & 3,0 \\
+    S0 & off & compartido & 0 & 14 \\
+    S1 & off & compartido & 3 & $\geq$124,9 (censurada) \\
+    S2 & on & compartido & 0 & 2 \\
+    S3 & off & separados & 0 & 0 \\
     \bottomrule
   \end{tabular}
   \vspace{0.3cm}
   \begin{itemize}
-    \item S1: el bloqueo supera el plazo de 125~ms.
-    \item S2: la herencia acota el bloqueo a 5~ms.
-    \item S3: sin mutex compartido, el bloqueo es de 3~ms.
+    \item S1: el plazo vence mientras la tarea sigue esperando.
+    \item S2: ASI/MET libera tras 2~ms de espera del distribuidor.
+    \item S3: la tarea entra sin espera y ejecuta sus 3~ms propios.
   \end{itemize}
 \end{frame}
 
 \begin{frame}{Predicción analítica}
   \begin{itemize}
     \item La espera de \texttt{bc\_dist} se modela con una recurrencia de tiempo de respuesta.
-    \item El umbral de carga de \texttt{med\_3} queda entre 79 y 80~ms.
-    \item Con 79~ms no hay reinicio; con 80~ms, sí.
-    \item La predicción se calculó antes de simular y se verificó después.
+    \item Con la fase nominal, el cambio aparece entre 79,899 y 79,900~ms de carga de \texttt{med\_3}.
+    \item En el segundo punto, una nueva activación intermedia añade 3~ms de interferencia.
+    \item Cambiar fase, períodos o sección crítica desplaza la frontera.
   \end{itemize}
   \begin{block}{Implicación}
-    El fallo no es aleatorio: es una función de la carga, y la frontera se puede calcular.
+    El límite corresponde a los parámetros declarados del modelo. Coincide con pasos de 50, 10 y 1~$\mu$s en la fase nominal.
   \end{block}
 \end{frame}
 
@@ -142,27 +143,39 @@
     \item La opción era global para todos los semáforos de \texttt{selectLib()}.
     \item Wind River analizó el impacto y el equipo lo verificó con pruebas.
   \end{itemize}
-  \begin{block}{Resultado}
-    S2: 0 reinicios y 5~ms de bloqueo. S3: 0 reinicios y 3~ms.
+  \vfill\scriptsize Fuente histórica: Reeves (1999), Priority Inversion: How We Found It, How We Fixed It.\normalsize
+  \begin{block}{Resultado del modelo S2}
+    S2: 15 trabajos a tiempo y espera máxima de 2~ms.
   \end{block}
 \end{frame}
 
+\begin{frame}{Robustez y límites de la simulación}
+  \begin{itemize}
+    \item A 2, 4 y 8 segundos: 15, 31 y 63 trabajos por escenario.
+    \item S1: 3, 7 y 15 incumplimientos; S0, S2 y S3: ninguno.
+    \item 52 configuraciones por modo: sin cambio de desenlace al extender de 2 a 8 segundos.
+    \item Desfases de 1~$\mu$s: diferencias de espera de hasta 49~$\mu$s entre pasos; no son una cota general del error.
+    \item Costos sintéticos, horizonte finito y reset simplificado: no es telemetría del vuelo.
+  \end{itemize}
+  \vfill\scriptsize Datos: entornoRTOS/resultados/robustez\_*.csv, 17/11/2026.
+\end{frame}
+
 \begin{frame}{Discusión}
-  \begin{block}{H1. Causa}
-    La causa raíz es una inversión no acotada por configuración, no un fallo del planificador.
+  \begin{block}{RQ1. Causa}
+    Un mutex sin herencia introduce interferencia indirecta en una tarea de prioridad alta.
   \end{block}
-  \begin{block}{H2. Manifestación}
+  \begin{block}{RQ2. Manifestación}
     El incumplimiento del ciclo de 125~ms y el reset dependen de la carga de tareas medias.
   \end{block}
-  \begin{block}{H3. Corrección}
-    La herencia acota el bloqueo y elimina los reinicios; el control S3 confirma la causalidad.
+  \begin{block}{RQ3. Corrección}
+    La herencia permite que ASI/MET libere el recurso. S3 retira la dependencia como control local.
   \end{block}
 \end{frame}
 
 \begin{frame}{Lecciones}
   \begin{enumerate}
     \item La corrección temporal es una propiedad de configuración.
-    \item El peor caso de carga importa, y tiene umbral.
+    \item La carga y la fase pueden cambiar el cumplimiento del plazo.
     \item La observabilidad es parte del diseño.
     \item La recuperación no es corrección.
     \item Los valores por defecto del RTOS son decisiones de diseño.
@@ -172,15 +185,26 @@
 \begin{frame}{Conclusiones}
   \begin{itemize}
     \item RQ1: mutex de \texttt{select()} sin herencia, carga de tareas medias y pruebas de ``mejor caso''.
-    \item RQ2: bloqueo de \texttt{bc\_dist} superior a 125~ms y reset del watchdog.
-    \item RQ3: herencia de prioridad; bloqueo de 125~ms a 5~ms y cero reinicios.
-    \item La lección general: auditar la configuración y la observabilidad, no solo el algoritmo.
+    \item RQ2: el watchdog detecta que la distribución sigue incompleta al siguiente chequeo.
+    \item RQ3: la prioridad heredada permite completar los 15 trabajos de S2.
+    \item Auditar el orden de prioridades, los recursos compartidos y sus plazos como un conjunto.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Fuentes y reproducción}
+  \small
+  \begin{itemize}
+    \item Reeves (1997, 1999): relato técnico del equipo; causa, diagnóstico y corrección.
+    \item Sha, Rajkumar y Lehoczky (1990): protocolos de herencia; DOI 10.1109/12.57058.
+    \item Diez artículos recientes (2022--2025): matriz con DOI, método, datos, ancla y límite.
+    \item Artículo, código y evidencia: paquete \texttt{docs/reproduccion\_rtos.zip}.
+    \item Experimento: \texttt{make -C entornoRTOS clean robustez}.
   \end{itemize}
 \end{frame}
 
 \begin{frame}
   \centering
-  \Huge Gracias
+  {\Huge Gracias\par}
   \vspace{0.5cm}
   \normalsize
   Preguntas y comentarios

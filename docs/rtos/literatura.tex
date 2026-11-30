@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\caption{Función de los diez artículos recientes en el análisis de RTOS. Resumen de cada artículo; no compara rendimiento entre plataformas.}
+\label{tab:literatura}
+\centering\small
+\begin{tabular}{p{0.22\textwidth}p{0.34\textwidth}p{0.34\textwidth}}
+\toprule
+Fuente y mecanismo & Evidencia y aporte al estudio & Diferencia con Pathfinder \\
+\midrule
+Akesson et al.\ \cite{akesson2022survey}: práctica industrial & Encuesta a 120 profesionales; sitúa el uso de RTOS y prioridades fijas. & Muestra de participantes; no estima la frecuencia mundial de fallos. \\
+Guasque et al.\ \cite{guasque2022schedulability}: contención & Análisis de demanda y evaluación de límites; muestra que hay que considerar los recursos compartidos. & Prioridades dinámicas y multicore; interferencia distinta del mutex local. \\
+Lee et al.\ \cite{lee2022assignment}: prioridades & Coevolución evaluada en seis sistemas industriales y casos sintéticos; estudia margen al plazo. & Optimización offline aproximada; no implementa la corrección PIP. \\
+Salman et al.\ \cite{salman2022multiprocessor}: reservas & Modelo elástico y evaluación de EDF sobre reservas; define cuánto tiempo recibe cada tarea. & Multiprocesadores y requisitos ajustables, distintos del ciclo de vuelo. \\
+Farina et al.\ \cite{farina2023enabling}: memoria & Mediciones y regulación con Intel RDT/MBA; distingue fuentes de interferencia. & Contención hardware, no espera por la tarea que tiene un mutex. \\
+He et al.\ \cite{he2024resource}: recuperación de capacidad & Análisis y evaluación de asignación escalonada; separa recursos disponibles y garantías. & Tareas paralelas; garantías condicionadas a su modelo. \\
+Manjunath y Baunach\ \cite{manjunath2024framework}: verificación & Análisis estático de secuencias de RTOS; complementa pruebas de ejecución finitas. & Arquitectura TriCore; no verifica VxWorks ni este simulador. \\
+Prause et al.\ \cite{prause2024fatal}: fallos espaciales & Revisión de incidentes; contextualiza Pathfinder entre otros fallos de software. & Fuente secundaria; discrepancia sobre datos recogidos frente a Reeves. \\
+Silva et al.\ \cite{silva2024chameliot}: implementación & Prototipo FPGA/IoT con tarea dueña del mutex, tareas en espera y prioridades; concreta el estado de PIP. & Arquitectura y cargas diferentes; sus latencias no calibran el vuelo. \\
+De Oliveira et al.\ \cite{deoliveira2025timerlat}: observabilidad & Trazas y mediciones Linux; descompone las causas de latencia. & Máximos experimentales; no son límites universales ni telemetría de Pathfinder. \\
+\bottomrule
+\end{tabular}
+\end{table*}

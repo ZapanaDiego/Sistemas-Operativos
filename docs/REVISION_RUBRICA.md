@@ -1,36 +1,55 @@
-# Revisión con la rúbrica de coevaluación
+# Revisión del informe y de la exposición
 
-**Fecha:** 2026-11-15  
-**Artículo:** *Sistemas de tiempo real (RTOS): análisis técnico de la inversión de prioridades en Mars Pathfinder*  
-**Revisores:** pendiente de asignar (dos integrantes)
+Informe sobre sistemas operativos de tiempo real e inversión de prioridades en el módulo de aterrizaje Mars Pathfinder.
 
-## 1. Indicadores de la rúbrica (Likert 1–5)
+- [x] Artículo IEEE con autoría y las tres preguntas de investigación.
+- [x] Prioridades históricas relativas diferenciadas de niveles del simulador.
+- [x] Resultados reproducibles por trabajo, prueba de empate, censura y análisis de sensibilidad.
+- [x] Figuras y tablas generadas a partir de los datos.
+- [x] Diez textos arbitrados en el ZIP 2022–2025 con manifiesto.
+- [x] Diapositivas ajustadas a la versión de revisión.
+- [x] Revisión técnica del 17/11: datos, robustez, bibliografía, PDF y paquete verificados; ver docs/mejora/CIERRE_2026-11-17.md.
+- [ ] Dos integrantes revisan y firman la coevaluación. Registrar página, observación, propuesta y resolución.
 
-| # | Indicador | 1 | 2 | 3 | 4 | 5 | Observación |
-|---|---|:-:|:-:|:-:|:-:|:-:|---|
-| 1 | La información de la presentación es suficiente y necesaria para entender el tema. | | | | | | |
-| 2 | Las ideas expuestas son claras y facilitan la comprensión. | | | | | | |
-| 3 | Se evidencia que los presentadores conocen el tema. | | | | | | |
-| 4 | Se evidencia que explican el tema, más allá de leer. | | | | | | |
-| 5 | La presentación evidencia organización y trabajo colaborativo. | | | | | | |
+| Indicador | Puntuación (1–5) | Evidencia u observación |
+|---|---|---|
+| Información suficiente y pertinente. | | |
+| Explicación clara. | | |
+| Dominio del tema. | | |
+| Explicación sin depender de la lectura. | | |
+| Organización y colaboración. | | |
 
-## 2. Checklist técnico del artículo
+## Guion de diez minutos
 
-- [x] Título con el patrón “Sistemas de tiempo real (RTOS): análisis técnico de…”.
-- [x] Resumen de 219 palabras, sin citas, con contexto, problema, objetivo, método, resultados y conclusión.
-- [x] Seis palabras clave específicas.
-- [x] Introducción sin subtítulos, con contexto, objetivo, justificación, estado del arte breve y estructura.
-- [x] Estado del arte con tabla de composición del corpus.
-- [x] Método con estrategia de revisión narrativa crítica y criterios sistemáticos.
-- [x] Discusión con tres hipótesis (H1–H3) y comparación con la literatura.
-- [x] Cada bloque de citas incluye antecedente y consecuente.
-- [x] DOI visibles en 14 referencias.
-- [x] Excel de sistematización con 15 fuentes y 17 columnas (`09_Sistematizacion`).
-- [x] 6.700 palabras; 10 páginas totales; 0 overfull; 0 referencias indefinidas.
-- [x] Diapositivas en PDF (13 páginas).
+| Tiempo | Contenido |
+|---|---|
+| 0:00–0:55 | Presentar el lander, el problema temporal y las tres preguntas. |
+| 0:55–3:55 | Proyectar el film con la narración actualizada. |
+| 3:55–5:20 | Explicar por qué la tarea de prioridad alta no recibe CPU mientras espera el mutex. |
+| 5:20–6:50 | Comparar S1 con S2 y mostrar cuándo se solicita y adquiere el mutex. |
+| 6:50–8:15 | Distinguir espera censurada y tiempo de respuesta. Mostrar S3 y una fila de sensibilidad. |
+| 8:15–9:25 | Explicar el cambio histórico de VxWorks y la abstracción del reset local. |
+| 9:25–10:00 | Cerrar con las tres respuestas y su aporte al diseño de RTOS. |
 
-## 3. Observaciones
+## Preguntas para el ensayo
 
-- Pendiente: revisión por dos integrantes y firma de la coevaluación.
-- Pendiente: verificar la autoría completa de Joseph & Pandya (1986) en la fuente primaria.
-- Pendiente: decisión sobre la inclusión de la bibliografía base (Silberschatz, Stallings).
+1. **¿Por qué ejecutan las tareas medias?** La tarea alta está bloqueada y la poseedora del mutex tiene prioridad inferior a las intermedias.
+2. **¿Por qué S3 conserva 3 ms de CPU bajo el mutex?** Se retira la dependencia compartida y se conserva el trabajo de notificación.
+3. **¿Qué significa 124,9 ms en S1?** Es el intervalo desde la solicitud hasta el chequeo, con la adquisición aún pendiente.
+4. **¿Qué cambia entre 79,899 y 79,900 ms?** Con la fase nominal entra una liberación intermedia adicional y añade tres milisegundos de interferencia.
+5. **¿La herencia garantiza cualquier plazo?** El protocolo reduce la interferencia intermedia. El trabajo pendiente y las prioridades superiores siguen contando.
+6. **¿Qué diferencia al modelo del vuelo?** El vuelo usaba un computador y un bus completos e iniciaba una reinicialización real. El modelo conserva relaciones, costos sintéticos y un calendario reproducible.
+
+
+## Cierre técnico y sesión de revisión pendiente
+
+Artículo: 13 páginas totales, 10 de solo texto; 15 diapositivas. En el bloque de resultados explicar también que 52 configuraciones por modo conservaron el desenlace hasta ocho segundos; el ensayo de paso encontró diferencias de hasta 49 µs en fases no alineadas. La exposición puede seleccionar las diapositivas centrales y reservar la de fuentes para preguntas.
+
+La narración del film tiene 397 palabras (~2:50 a 140 ppm más pausas); el ensayo real de diez minutos aún debe medirse. Antes del film, aclarar que la terminal representa una versión anterior del demo y que las cifras del artículo se miden por trabajo.
+
+| Integrante revisor | Fecha | Página/lámina | Observación | Resolución | Firma |
+|---|---|---|---|---|---|
+| | | | | | |
+| | | | | | |
+
+No se atribuye participación, firma, ensayo ni coevaluación a ningún integrante sin registro suyo.

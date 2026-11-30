@@ -1,0 +1,173 @@
+TY  - JOUR
+ID  - akesson2022survey
+TI  - A Comprehensive Survey of Industry Practice in Real-Time Systems
+AU  - Benny Akesson
+AU  - Mitra Nasri
+AU  - Geoffrey Nelissen
+AU  - Sebastian Altmeyer
+AU  - Robert I. Davis
+PY  - 2022
+JO  - Real-Time Systems
+VL  - 58
+IS  - 3
+SP  - 358
+EP  - 398
+DO  - 10.1007/s11241-021-09376-1
+UR  - https://doi.org/10.1007/s11241-021-09376-1
+N1  - PDF local: 2022_Akesson_Industry_Practice.pdf
+ER  - 
+
+TY  - JOUR
+ID  - guasque2022schedulability
+TI  - Schedulability analysis of dynamic priority real-time systems with contention
+AU  - Ana Guasque
+AU  - José María Aceituno
+AU  - Patricia Balbastre
+AU  - José Simó
+AU  - Alfons Crespo
+PY  - 2022
+JO  - The Journal of Supercomputing
+VL  - 78
+IS  - 12
+SP  - 14703
+EP  - 14725
+DO  - 10.1007/s11227-022-04446-y
+UR  - https://doi.org/10.1007/s11227-022-04446-y
+N1  - PDF local: 2022_Guasque_Dynamic_Priority_Contention.pdf
+ER  - 
+
+TY  - JOUR
+ID  - lee2022assignment
+TI  - Optimal Priority Assignment for Real-Time Systems: A Coevolution-Based Approach
+AU  - Lee, Jaekwon
+AU  - Shin, Seung Yeob
+AU  - Nejati, Shiva
+AU  - Briand, Lionel C.
+PY  - 2022
+JO  - Empirical Software Engineering
+VL  - 27
+SP  - 142
+DO  - 10.1007/s10664-022-10170-1
+UR  - https://doi.org/10.1007/s10664-022-10170-1
+N1  - PDF local: 2022_Lee_Optimal_Priority_Assignment.pdf
+ER  - 
+
+TY  - JOUR
+ID  - salman2022multiprocessor
+TI  - Multi-processor scheduling of elastic applications in compositional real-time systems
+AU  - Shaik Mohammed Salman
+AU  - Alessandro V. Papadopoulos
+AU  - Saad Mubeen
+AU  - Thomas Nolte
+PY  - 2022
+JO  - Journal of Systems Architecture
+VL  - 122
+SP  - 102358
+DO  - 10.1016/j.sysarc.2021.102358
+UR  - https://doi.org/10.1016/j.sysarc.2021.102358
+N1  - PDF local: S1383762121002496-Multi-processor-scheduling-of-elastic-applications-in-compositional-real-time-systems.pdf
+ER  - 
+
+TY  - JOUR
+ID  - farina2023enabling
+TI  - Enabling memory access isolation in real-time cloud systems using Intel's detection/regulation capabilities
+AU  - Giorgio Farina
+AU  - Gautam Gala
+AU  - Marcello Cinque
+AU  - Gerhard Fohler
+PY  - 2023
+JO  - Journal of Systems Architecture
+VL  - 137
+SP  - 102848
+DO  - 10.1016/j.sysarc.2023.102848
+UR  - https://doi.org/10.1016/j.sysarc.2023.102848
+N1  - PDF local: S1383762123000279-Enabling-memory-access-isolation-in-real-time-cloud-systems-using-Intel-s-detection-regulation-capabilities.pdf
+ER  - 
+
+TY  - JOUR
+ID  - he2024resource
+TI  - Real-time scheduling for parallel tasks with resource reclamation
+AU  - Qingqiang He
+AU  - Yongzheng Sun
+AU  - Xu Jiang
+AU  - Mingsong Lv
+AU  - Jinkyu Lee
+AU  - Nan Guan
+PY  - 2024
+JO  - Real-Time Systems
+VL  - 60
+IS  - 2
+SP  - 291
+EP  - 327
+DO  - 10.1007/s11241-024-09421-9
+UR  - https://doi.org/10.1007/s11241-024-09421-9
+N1  - PDF local: 2024_He_Resource_Reclamation.pdf
+ER  - 
+
+TY  - JOUR
+ID  - manjunath2024framework
+TI  - A framework for static analysis and verification of low-level RTOS code
+AU  - Vignesh Manjunath
+AU  - Marcel Baunach
+PY  - 2024
+JO  - Journal of Systems Architecture
+VL  - 154
+SP  - 103220
+DO  - 10.1016/j.sysarc.2024.103220
+UR  - https://doi.org/10.1016/j.sysarc.2024.103220
+N1  - PDF local: 2024_Manjunath_RTOS_Static_Analysis_Verification.pdf
+ER  - 
+
+TY  - JOUR
+ID  - prause2024fatal
+TI  - Fatal Software Failures in Spaceflight
+AU  - Prause, Christian R.
+AU  - Gerlich, Ralf
+AU  - Gerlich, Rainer
+PY  - 2024
+JO  - Encyclopedia
+VL  - 4
+IS  - 2
+SP  - 936
+EP  - 965
+DO  - 10.3390/encyclopedia4020061
+UR  - https://doi.org/10.3390/encyclopedia4020061
+N1  - PDF local: 2024_Prause_Fatal_Software_Failures.pdf
+ER  - 
+
+TY  - JOUR
+ID  - silva2024chameliot
+TI  - ChamelIoT: A Tightly- and Loosely-Coupled Hardware-Assisted OS Framework for Low-End IoT Devices
+AU  - Silva, Miguel
+AU  - Gomes, Tiago
+AU  - Ekpanyapong, Mongkol
+AU  - Tavares, Adriano
+AU  - Pinto, Sandro
+PY  - 2024
+JO  - Real-Time Systems
+VL  - 60
+IS  - 1
+SP  - 150
+EP  - 196
+DO  - 10.1007/s11241-023-09412-2
+UR  - https://doi.org/10.1007/s11241-023-09412-2
+N1  - PDF local: 2024_Silva_ChamelIoT.pdf
+ER  - 
+
+TY  - JOUR
+ID  - deoliveira2025timerlat
+TI  - Timerlat: Real-Time Linux Scheduling Latency Measurements, Tracing, and Analysis
+AU  - Daniel Bristot De Oliveira
+AU  - Daniel Casini
+AU  - Juri Lelli
+AU  - Tommaso Cucinotta
+PY  - 2025
+JO  - IEEE Transactions on Computers
+VL  - 74
+IS  - 8
+SP  - 2608
+EP  - 2620
+DO  - 10.1109/TC.2025.3566908
+UR  - https://doi.org/10.1109/TC.2025.3566908
+N1  - PDF local: 2025_Timerlat_Linux_Scheduling_Latency.pdf
+ER  - 

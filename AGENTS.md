@@ -2,10 +2,10 @@
 
 > **ESTADO DEL DOCUMENTO:** vivo y de actualización obligatoria.
 > **LEER AL INICIAR. ACTUALIZAR AL CERRAR CADA TURNO.**
-> Última actualización: 2026-11-15 · OpenCode (DeepSeek V4.1 Flash)
+> Última actualización: 2026-11-24 · Carlos / Antigravity
 
 **Mapa de lectura rápida**
-- Agente nuevo: §8.1 (estado) → §3 (qué se investiga) → §7.7 (próximos pasos).
+- Agente nuevo: §8.1 (estado) → §3 (qué se investiga) → §7 (próximos pasos).
 - Vas a redactar: §6.
 - Vas a programar la simulación: §7.
 - Vas a cerrar el turno: §9.
@@ -46,12 +46,12 @@ Estás colaborando como co-investigador y asistente técnico en el **Trabajo Fin
 3. **Rigor de formato.**
    - IEEE dos columnas (`IEEEtran`), 5–10 páginas de **solo texto** (sin figuras, tablas ni referencias).
    - Equivalencia: ~800–1000 palabras por página IEEE; 5 páginas ≈ 4 000–5 000 palabras; 10 páginas ≈ 8 500–10 000.
-   - El objetivo de este proyecto es ~7 000–7 500 palabras de cuerpo (7–9 páginas de texto).
+   - El objetivo de este proyecto es una versión de revisión ampliada. La consigna mide páginas de solo texto, y el total del PDF incluye material adicional.
 4. **Enfoque IMRyD.**
    - Introducción que justifica el problema; Método reproducible; Desarrollo que responde a las RQ; Discusión que contextualiza y reconoce límites.
    - Estilo impersonal o plural formal; pretérito en método y resultados; presente en hechos establecidos y conclusiones.
 5. **Trazabilidad.**
-   - Cada figura y tabla debe poder reconstruirse desde los datos de `sim/out/` o desde una fuente citada.
+   - Cada figura y tabla debe poder reconstruirse desde los datos de entornoRTOS/out/ o entornoRTOS/resultados/ o desde una fuente citada.
    - Los experimentos deben ser deterministas y reproducibles con un comando.
 
 ---
@@ -101,7 +101,7 @@ Se enmarca en el tópico oficial **5. Sistemas operativos en plataformas especia
 | Entrega final (artículo + slides + ZIP) | 29/11/2026 | **Objetivo principal** |
 | Exposiciones | 30/11, 01/12, 07/12/2026 | Pendiente |
 
-Quedan **27 días** al 2026-11-02. El plan de cierre está en §7.7.
+La versión completa se preparó el 2026-11-16. La revisión del equipo y el calendario oficial de §2.4 rigen el cierre.
 
 ### 2.5. Rúbrica de coevaluación (4.0 pts)
 
@@ -119,7 +119,7 @@ Quedan **27 días** al 2026-11-02. El plan de cierre está en §7.7.
 
 ### 3.1. Objetivo general
 
-Diseñar, implementar y documentar una **simulación de eventos discretos** que reproduzca el fallo del RTOS VxWorks del módulo de aterrizaje Mars Pathfinder —una inversión de prioridades no acotada en el mutex interno de `select()`— y analizar, con evidencia primaria y un contrafactual, **por qué falló, cómo falló y cómo se corrigió**.
+Analizar cómo la planificación por prioridad fija, la sincronización y la supervisión del progreso interactuaron en el fallo del ordenador de vuelo del módulo de aterrizaje Mars Pathfinder. Combinar la reconstrucción de Reeves con un experimento determinista de carga, herencia y contención, y contrastar el plazo y la sensibilidad a parámetros sintéticos.
 
 ### 3.2. Objeto de estudio
 
@@ -149,7 +149,7 @@ No es "los RTOS" en general ni la misión completa. Es el comportamiento tempora
 
 ### 3.7. Relación con el corpus de 10 papers
 
-Los diez artículos **no son el objeto**: son el estado del arte que enmarca el caso y demuestra que la clase de fallo sigue vigente. Se usan en §6.4, no como sustituto de la evidencia primaria. **Dong et al. (2020)** es el puente directo por su mecanismo de `priority-swapping`.
+Los diez artículos **no son el objeto**: son el estado del arte que enmarca el caso y permite contrastar mecanismos actuales de RTOS. Se usan en §6.4, no como sustituto de la evidencia primaria. **Dong et al. (2020)** es el puente directo por su mecanismo de `priority-swapping`.
 
 ### 3.8. Productos entregables
 
@@ -189,7 +189,11 @@ Los diez artículos **no son el objeto**: son el estado del arte que enmarca el 
 
 > **Precisión del objeto del fallo:** los reinicios ocurrieron en el ordenador de vuelo del *lander* Pathfinder, no en el ordenador del rover Sojourner. Sojourner se comunicaba con la Tierra a través del lander, y su software de vuelo era independiente. Durkin es útil para explicar esa relación; NASA/JPL la confirma en [JPL Robotics](https://www-robotics.jpl.nasa.gov/what-we-do/flight-projects/pathfinder/).
 
-### 4.2. Corpus científico 2020–2025 (10 papers)
+### 4.2. Corpus científico
+
+**Corpus activo de revisión (2026-11-16):** diez textos arbitrados de ediciones 2022–2025. El manifiesto fuentes/analisis_bibliografico/corpus_revision.csv identifica siete textos del conjunto original y tres incorporaciones (Lee et al., Silva et al. y Prause et al.). Dong, Serra y Minaeva permanecen como antecedentes. El ZIP de entrega usa el manifiesto activo. La tabla y las fichas siguientes conservan el corpus original y sus anclas. Los registros Scopus describen esa extracción inicial, no la selección de revisión.
+
+#### Corpus original (2020–2025)
 
 Metadatos verificados contra Crossref el 2026-11-02.
 
@@ -224,7 +228,7 @@ Metadatos verificados contra Crossref el 2026-11-02.
 | Liu & Layland (1973) — *Scheduling Algorithms for Multiprogramming* | Fundamento RM/EDF | Verificado por DOI 10.1145/321738.321743 (Crossref, 2026-11-09) |
 | Kopetz — *Real-Time Systems* | Fundamento de sistemas de tiempo real | **Pendiente de verificar** |
 
-> Sin esta bibliografía no se puede sustentar la explicación de mutex, herencia de prioridad y planificación de prioridad fija sin depender solo de Reeves.
+> El artículo vigente utiliza Sha, Liu–Layland y Joseph–Pandya como fundamentos teóricos. La recuperación de los manuales generales de esta tabla sigue pendiente; no implica ausencia de fundamento en la versión actual.
 
 ### 4.4. Fuentes metodológicas de la cátedra
 
@@ -232,10 +236,11 @@ Gastel & Day (2016); Slafer (2009); Wu (2011); Kumar (2023); LaPlaca, Lindgreen 
 
 ### 4.5. Trazabilidad Scopus
 
-- 8 de los 10 artículos están en `fuentes/analisis_bibliografico/scopus_10_original.csv`.
-- 2 EID identificados fuera del CSV: `2-s2.0-85198027358` (Manjunath) y `2-s2.0-85127724315` (Guasque).
-- **Pendiente:** exportación Scopus única por DOI con los 10 registros.
-- **Advertencia:** el mapa de VOSviewer se construyó con los 10 resultados originales, dos de los cuales no están en el corpus final. **No usar la figura tal cual**; rehacer o descartar.
+- El CSV inicial conserva diez resultados: ocho pertenecen al corpus original y **cinco DOI coinciden con los diez del corpus vigente**.
+- EID separados del conjunto original: `2-s2.0-85198027358` (Manjunath) y `2-s2.0-85127724315` (Guasque).
+- 17/11/2026: el navegador disponible abrió Scopus Preview sin sesión institucional. Pendiente exportación coherente de diez registros y cuartiles por revista/año/categoría. No afirmar Q1/Q2 verificado para todo el corpus actual.
+- Matriz vigente: `Matriz_revision_10_RTOS.xlsx` y CSV; diez fichas, tres antecedentes separados en XLSX. RIS vigente: `Mendeley_revision_10_RTOS.ris`, preparado pero no importado en cuenta.
+- El mapa y densidad VOSviewer anteriores son históricos y quedan excluidos de inferencias del artículo actual; regeneración dependiente de una exportación coherente.
 
 ### 4.6. Mapa de explotación del corpus
 
@@ -266,7 +271,7 @@ Este apartado responde, para cada fuente, tres preguntas: **cómo sirve al artí
 | F03 | NASA | **4** | Datos | Aterrizaje, Sojourner y distinción lander/rover | Key Facts; Sojourner | I, III |
 | F04 | NSSDC | **2** | Datos | Corroboración de fechas y masa | Launch/Arrival | I |
 | F05 | AP 1997 | **2** | Datos | Fecha del parche (19/7) y reinicios | Párrafos 1–3 | I, IV-C |
-| F06 | Dong et al. 2020 | **5** | Secciones clave | Único paper reciente sobre inversión de prioridades y `priority-swapping` | pp. 1, 4–6, 7–9 | II-C, IV-C, IV-E |
+| F06 | Dong et al. 2020 | **5** | Secciones clave | Antecedente sobre inversión de prioridades y `priority-swapping` | pp. 1, 4–6, 7–9 | II-C, IV-C, IV-E |
 | F07 | Timerlat 2025 | **4** | Secciones clave | Observabilidad y descomposición de la latencia | pp. 2608, 2616–2618 | II-C, IV-E |
 | F08 | Akesson et al. 2022 | **4** | Secciones clave | Brecha teoría-práctica (encuesta y quiz) | pp. 358, 367–371, 377–378, 385–391 | I, II-C, IV-E |
 | F09 | ReTiF 2021 | **3** | Secciones clave | Acceso controlado al scheduling; configuración | pp. 1, 9–13, 15–16 | II-C, IV-E |
@@ -500,8 +505,8 @@ Este apartado responde, para cada fuente, tres preguntas: **cómo sirve al artí
 
 #### 4.6.5. Huecos y acciones
 
-1. **Bibliografía base ausente:** sin Silberschatz, Stallings, Sha et al. (1990) y Liu & Layland (1973), las secciones II-A y II-B no tienen sustento teórico primario. **Acción:** recuperar y mapear páginas.
-2. **Simulación implementada:** `entornoRTOS/` cubre S0–S3. S4/S5 (barrido de carga y sensibilidad) quedan como trabajo futuro.
+1. **Actualización 2026-11-17:** Sha, Liu–Layland y Joseph–Pandya ya sustentan el marco teórico del artículo. La recuperación de manuales generales continúa pendiente; la afirmación histórica de ausencia total de fundamento ya no corresponde a la edición vigente.
+2. **Simulación implementada:** S0–S3, barrido y sensibilidad disponibles y reproducidos en 2026-11-17. Recuento corregido y robustez hasta ocho segundos y pasos de 50/10/1 µs verificada; diferencias y límites documentados.
 3. **Dos EID fuera de Scopus:** no afecta al texto, pero sí a la trazabilidad. **Acción:** exportación única por DOI.
 4. **VOSviewer inconsistente:** no usar la figura actual. **Acción:** rehacer o descartar.
 5. **Fuentes secundarias:** F04, F05 y F16 no deben sostener afirmaciones técnicas por sí solas.
@@ -518,220 +523,57 @@ Antes de redactar una sección, el agente debe:
 
 ---
 
-## 5. Arquitectura del repositorio y toolchain
+## 5. Archivos y compilación
 
-### 5.1. Estructura
+- main.tex y references.bib contienen el artículo y sus fuentes. main.pdf es la edición de revisión.
+- entornoRTOS/ contiene C11, ensamblador x86-64, pruebas, trazas y datos. Su código, datos y procedimiento se distribuyen en docs/reproduccion_rtos.zip. El motor sim/ fue sustituido.
+- docs/rtos/ conserva las tablas y datos de figuras generados automáticamente.
+- slides/presentacion.tex y slides/presentacion.pdf contienen la exposición.
+- simulacion3D/ conserva la producción visual y narración.
 
-```
-investigacion/
-├── AGENTS.md                     # Reglas, definición y estado (este archivo)
-├── docs/
-│   └── HISTORIAL.md              # Bitácora anterior al 2026-11-02
-├── main.tex                      # Carátula TikZ + artículo IEEE
-├── references.bib                # BibTeX (vacío al 2026-11-02)
-├── IEEEtran.cls / IEEEtran.bst   # Clase y estilo IEEE
-├── build.sh                      # pdflatex + bibtex + pdflatex ×2
-├── Makefile                      # make pdf / count / clean
-├── img/
-│   └── logoLaSalleUniversidad.png
-├── fuentes/                      # 10 PDFs + copia ReTiF + 2 HTML Reeves + docx
-│   └── analisis_bibliografico/   # Matriz, CSV, ZIP, RIS/BibTeX, VOSviewer
-├── sim/                          # PLANIFICADO: motor y escenarios
-│   ├── model.py
-│   ├── scenarios.py
-│   ├── run.py
-│   ├── metrics.py
-│   └── out/                      # CSV, trazas y SVG
-├── slides/                       # PLANIFICADO: presentación
-└── .vscode/
-```
-
-### 5.2. Herramientas disponibles
-
-| Herramienta | Versión / estado | Uso |
-| :--- | :--- | :--- |
-| `pdflatex`, `bibtex`, `latexmk`, `texcount` | Instalados | Compilación y conteo |
-| Python | 3.14.8 | Simulación |
-| NumPy | 2.5.4 | Cálculo y estadística |
-| Node.js | 26.12.1 | Visualizador HTML/JS (opcional) |
-| SimPy, Matplotlib, Pandas, SciPy | **No instalados** | Si se necesitan, instalar en `.venv` y registrar en §8.4 |
-| QEMU | **No instalado** | No se usará |
-
-**Decisión:** el motor de simulación será Python puro + NumPy, sin dependencias externas, para garantizar reproducibilidad. Las figuras se generarán como SVG desde el propio código o con Matplotlib si se instala.
-
-### 5.3. Compilación y verificación
-
-```bash
-./build.sh          # compilación completa
-make count          # conteo de palabras
-make clean          # limpieza de auxiliares
-```
-
-Medición de solo texto:
-
-```bash
-texcount -inc -sub=none main.tex
-```
-
-### 5.4. Convenciones de código
-
-- Un solo archivo de modelo (`sim/model.py`) con scheduler, tareas y mutex.
-- Escenarios declarativos en `sim/scenarios.py`.
-- Semillas fijas y parámetros en un diccionario reproducible.
-- Salidas en CSV + SVG; nada de valores escritos a mano en el artículo.
-- Cada figura del artículo debe citar el archivo de `sim/out/` que la genera.
-
----
+Para reproducir, usar make -C entornoRTOS evidence. Para compilar el artículo, ejecutar ./build.sh desde la raíz con pdfLaTeX, BibTeX, PGFPlots y texcount.
 
 ## 6. Diseño del artículo
 
-> **ACTIVO (2026-11-02):** el artículo es entregable activo. Este apartado define su estructura y presupuesto; la base empírica es `entornoRTOS/`.
-
 ### 6.1. Título y tesis
 
-**Título:** *Sistemas de tiempo real (RTOS): análisis técnico de la inversión de prioridades en Mars Pathfinder.*
+*Análisis técnico de sistemas operativos en tiempo real: inversión y herencia de prioridad en el módulo Mars Pathfinder.* Se mantienen RQ1–RQ3. El argumento distingue el orden de prioridades en vuelo, la numeración del modelo y el efecto de las tareas medias sobre una poseedora de prioridad baja.
 
-**Tesis:** ver §3.3.
+### 6.2. Estructura y extensión
 
-### 6.2. Estructura y presupuesto
+Edición final sin carátula en dos columnas IEEE (`2026-11-24`), con **11 páginas totales** en [main.pdf](file:///home/diego/Documentos/SistemasOperativos/investigacion/main.pdf) y **7.983 palabras de texto** según `texcount -inc` (~9,4 páginas de solo texto, dentro del rango reglamentario de 5–10 páginas). La portada institucional quedó respaldada en `docs/caratula_lasalle.tex`. Se eliminaron los 19 subtítulos (`\subsection`) para que todas las secciones principales (Introducción, Marco teórico y trabajos relacionados, Método, Desarrollo y resultados, Discusión y Conclusiones) entren directo con su párrafo; se conservan los apéndices A–C con protocolo, guía causal y matriz de evidencia. Se redactó en primera persona plural natural y vocabulario común manteniendo los tecnicismos propios de SO.
 
-| Sección | Palabras | Contenido |
-| :--- | ---: | :--- |
-| Resumen + keywords | 220 | Contexto, problema, objetivo, método, resultados y conclusión; 6 keywords |
-| I. Introducción | 900 | Misión, reinicios, brecha, RQ1–RQ3, contribuciones, organización |
-| II. Marco teórico y estado del arte | 1 100 | RTOS y prioridad fija; inversión y PIP; 10 papers en 3 bloques; tabla del corpus |
-| III. Método | 1 400 | Revisión narrativa crítica; fuentes; modelo; escenarios; predicción analítica; validación |
-| IV. Desarrollo | 2 000 | Por qué falló; cómo falló; cómo se solucionó; validación y sensibilidad |
-| V. Discusión | 1 700 | H1 causa, H2 manifestación, H3 corrección; comparación con la literatura |
-| VI. Conclusiones | 500 | Respuestas a RQ1–RQ3, límites y trabajo futuro |
-| **Total** | **≈ 6 700** | 10 páginas totales; 7–8 de texto |
+### 6.3. Figuras, tablas y procedencia
 
-### 6.3. Figuras y tablas
+Las tablas de escenarios, eventos, sensibilidad y frontera proceden de los cinco CSV base. Se añaden un resumen único y tres CSV de robustez. La tabla de literatura es una síntesis documental de los diez artículos citados. La figura de despacho se genera desde eventos SWITCH. La figura de carga muestra mediciones, censura y punto fijo. El generador está en entornoRTOS/tests/figuras.py y sus salidas en docs/rtos/.
 
-| Elemento | Contenido | Fuente |
-| :--- | :--- | :--- |
-| Fig. 1 | Timeline comparada S1/S2 | `entornoRTOS/out/s1_pip_off.txt`, `s2_pip_on.txt` |
-| Fig. 2 | Bloqueo de `bc_dist` frente a `med_3` con cálculo analítico | `entornoRTOS/resultados/barrido_med3.csv`, `analitico_med3.csv` |
-| Tabla I | Composición del corpus (años, revistas, cuartiles) | `Matriz_Rtos_10.csv` |
-| Tabla II | Cadena de evidencia del caso | Reeves 1997/1999, NASA, AP |
-| Tabla III | Tareas del modelo y supuestos | Reeves + calibración |
-| Tabla IV | Secuencia del fallo en S1 | `entornoRTOS/out/s1_pip_off.txt` |
-| Tabla V | Resultados S0–S3 | `entornoRTOS/out/` |
-| Tabla VI | Resumen de validación | `entornoRTOS/resultados/README.md` |
+### 6.4. Integridad factual
 
-### 6.4. Mapa de citas por sección
+Atribuir el fallo al ordenador del lander. Distinguir la cadencia del bus de la ventana real de cada tarea. Atribuir a Reeves el mecanismo histórico y la corrección. El simulador usa prioridades numéricas y tiempos sintéticos. Etiquetar como censura la falta de adquisición al chequeo. El reset local cancela el trabajo y conserva los contextos.
 
-| Sección | Citas previstas |
-| :--- | :--- |
-| I. Introducción | NASA; Reeves 1997; AP 1997; Akesson 2022 |
-| II-A. RTOS y prioridad fija | Silberschatz; Stallings; Liu & Layland |
-| II-B. Inversión y PIP | Sha et al. 1990; Silberschatz; Stallings |
-| II-C. Estado del arte | Minaeva; Guasque; He; Salman; ReTiF; Dong; Manjunath; Farina; Timerlat; Akesson |
-| III. Método | Reeves 1997/1999; NASA; matriz propia |
-| IV-A. Por qué falló | Reeves 1997; teoría PIP |
-| IV-B. Cómo falló | Reeves 1997; simulación S1 |
-| IV-C. Cómo se solucionó | Reeves 1999; simulación S2/S3 |
-| IV-D. Validación | Simulación S4/S5 |
-| IV-E. Lecciones | Dong; Timerlat; ReTiF; Manjunath; Farina; Akesson |
-| V. Discusión | H1: Sha; Dong; ReTiF; Brau. H2: Akesson; Guasque; He; Timerlat. H3: Sha; Dong; Manjunath; Farina; Salman |
-| VI. Conclusiones | Síntesis |
+## 7. Simulación y cierre
 
-### 6.5. Reglas de integridad factual
-
-1. **No inventar el sol del primer reinicio.** Reeves no lo fija; usar "en los días posteriores al aterrizaje" y anclar el 18/7 con la prensa.
-2. **No atribuir el fallo a Sojourner.** Ocurrió en el ordenador de vuelo del lander, que además servía de relay.
-3. **No decir "el RTOS se cayó".** VxWorks funcionó como estaba configurado; el reset fue la reacción del watchdog.
-4. **No decir "pérdida de datos" sin matizar.** Los datos en RAM se conservan si no se pierde la alimentación; se retrasan actividades.
-5. **No presentar la simulación como emulación.** Es un modelo abstracto calibrado, no una réplica de VxWorks.
-6. **No usar el `.docx` interno como fuente.** Es una síntesis; se cita a Reeves.
-7. **No usar la figura de VOSviewer actual.** Es inconsistente con el corpus final.
-
----
-
-## 7. Diseño de la simulación
-
-> **ACTIVO (2026-11-02):** el diseño S0–S5 se conserva como referencia. La implementación ejecutable es `entornoRTOS/` (C11 + `switch.S`), que cubre S0–S3 y produce las trazas usadas en el artículo.
-
-### 7.1. Qué se simula y qué no
-
-**Se simula:** el mecanismo causal —tareas, prioridades, mutex, `select()`/`pipe()`, ciclo de 125 ms, watchdog— con tiempos sintéticos calibrados.
-
-**No se simula:** VxWorks real, caché, pipeline, protocolo 1553, física de la misión ni la telemetría de vuelo.
-
-### 7.2. Modelo de tareas
-
-| Tarea | Prioridad | Período / activación | Rol | Recurso |
-| :--- | :---: | :--- | :--- | :--- |
-| `bc_sched` | 1 (más alta) | 125 ms (8 Hz) | Planifica el ciclo 1553 y comprueba a `bc_dist` | — |
-| `entrada/aterrizaje` | 2 | Después del aterrizaje, baja actividad | Tarea intermedia del sistema | — |
-| `bc_dist` | 3 | Tras el tráfico del bus | Distribuye datos; escribe en `pipe()` | `select_mutex` |
-| Tareas medias | 4–6 | Periódicas / esporádicas | Comunicaciones, imagen, compresión | CPU |
-| `ASI/MET` | 7 (más baja) | Periódica | Datos meteorológicos; llama a `select()` | `select_mutex` |
-| `tExec` | idle | — | Tarea de ejecución de VxWorks | CPU ociosa |
-
-**Mutex:** sección crítica que modela `selNodeAdd()`/`semGive()`; dos modos: `PIP=off` y `PIP=on`.
-
-**Watchdog:** `bc_sched` verifica al inicio de cada ciclo que `bc_dist` haya terminado; si no, registra `reset`.
-
-**Perfil de misión:** `carga(sol)` aumenta la carga de tareas medias a partir del sol 3, de forma ilustrativa y declarada como escenario, no como dato histórico.
-
-### 7.3. Escenarios
-
-| Escenario | Configuración | Resultado esperado | RQ |
-| :--- | :--- | :--- | :---: |
-| S0 | Carga baja, PIP off | Sin reinicios (pruebas pre-lanzamiento) | RQ1 |
-| S1 | Carga alta, PIP off | Inversión y reinicios | RQ2 |
-| S2 | Carga alta, PIP on | Sin reinicios | RQ3 |
-| S3 | Control: sin mutex compartido | Sin reinicios | RQ2 |
-| S4 | Barrido de carga 0–80 % | Curva de umbral PIP off/on | RQ3 |
-| S5 | Sensibilidad: sección crítica, período ASI/MET, nº de tareas medias | Robustez | RQ3 |
-
-### 7.4. Métricas
-
-- Tiempo de respuesta de `bc_dist` por ciclo; máximo y percentil 99.
-- Tiempo de bloqueo máximo de `bc_dist`.
-- Fallos de plazo y reinicios por sol; primer sol con reinicio.
-- Número y duración de inversiones.
-- Utilización de CPU de las tareas medias.
-- Sobrecarga de PIP (cambios de contexto o aumento del tiempo de respuesta en el caso común).
-
-### 7.5. Validación
-
-1. **Estructural:** cada parámetro se justifica con Reeves o se declara como supuesto.
-2. **Conductual:** se cumplen las cuatro firmas (S0 no falla; S1 falla; S2 no falla; S3 no falla).
-3. **Sensibilidad:** el resultado se mantiene en un rango de WCET y secciones críticas; se reporta la frontera.
-4. **Limitaciones:** modelo abstracto, sin caché ni pipeline; tiempos sintéticos; no reproduce la telemetría exacta.
-
-### 7.6. Entregables y reproducibilidad
-
-```
-sim/
-├── model.py        # scheduler, tareas, mutex, watchdog
-├── scenarios.py    # S0–S5 y perfiles de carga
-├── run.py          # CLI: python3 sim/run.py --scenario s1
-├── metrics.py      # cálculo y exportación
-└── out/            # CSV + SVG + trazas
-```
-
-- Un comando debe regenerar todas las figuras: `python3 sim/run.py --all`.
-- Semilla fija; resultados deterministas.
-- `sim/README.md` con instrucciones y supuestos.
-
-### 7.7. Plan de cierre (27 días)
-
-| Semana | Fechas | Entregable |
-| :--- | :--- | :--- |
-| 1 | 2–8 nov | Motor + S1 (reproduce el reset) |
-| 2 | 9–15 nov | S2/S3 + S4/S5 + figuras |
-| 3 | 16–22 nov | Redacción completa del artículo |
-| 4 | 23–28 nov | Revisión, compilación, slides, ZIP |
-| Cierre | 29 nov | Entrega final |
-
----
+- S0 (5 ms, PIP desactivada, mutex compartido) completa 15/15. S1 (150 ms, desactivada, compartido) completa 12/15 y registra tres esperas censuradas a 124,9 ms. S2 (misma carga, PIP activada) completa 15/15 y registra 2 ms de espera máxima. S3 (misma carga con mutex separados) completa 15/15 y no registra espera.
+- Barrido: 28 ejecuciones. El cambio nominal ocurre entre 79,899 y 79,900 ms. Sensibilidad: 122 ejecuciones, con 61 pares de corridas que representan 52 configuraciones distintas por modo (20 distintas con incumplimiento en S1; 26 filas con incumplimiento). Tres casos de frontera verifican el criterio de empate.
+- Horizonte y paso configurables: 2 s y 50 µs por defecto. Pruebas a 2/4/8 s y 50/10/1 µs; diferencias de espera de hasta 49 µs en los desfases seleccionados, sin cota global. Registro dinámico verificado con 2509 eventos.
+- Datos y figuras, incluida robustez, se regeneran con make -C entornoRTOS clean robustez. Los datos y el informe de medición anteriores se preservan como historia del proyecto.
+- Próximo paso: revisión por integrantes, ensayo de exposición y entrega oficial según §2.4.
 
 ## 8. Estado actual, checklists, bitácora e inventario
 
 ### 8.1. Estado general
+
+**ESTADO VIGENTE — 2026-11-24 · Reestructuración IEEE sin carátula ni subtítulos y voz grupal natural.** Aplicadas las 7 iteraciones aprobadas: retirada y respaldada la carátula en `docs/caratula_lasalle.tex`; título actualizado con dos puntos; Resumen reestructurado según pauta docente en voz grupal; eliminados los 19 `\subsection` (párrafo entra de frente en todas las secciones); pasivas robóticas y términos duros convertidos a primera persona plural y vocabulario común. Artículo validado con `./build.sh`: **11 páginas totales, 7.983 palabras de texto, 0 errores, 0 referencias indefinidas y 0 overfull**. Próximo hito: revisión final del equipo, ensayo cronometrado y entrega oficial.
+
+**2026-11-17 · cierre de mejoras locales.** I01–I19 y I22–I34 verificadas; I21 cerrada con alternativa histórica. Artículo 13 páginas/10 de solo texto/8.690 palabras, 22 referencias; 15 slides. Horizonte y paso configurables, trazas completas, 104 pares de sensibilidad y 30 corridas de paso comprobados. Matriz de diez fichas y RIS coherentes con PDF/DOI/ZIP. Paquete de 66 entradas reproducido en extracción limpia, datos y texto de ambos PDF idénticos. Próximo hito: revisión del equipo, ensayo cronometrado y entrega. Dependencias abiertas: Scopus institucional/cuartiles (I20), mapa vigente condicionado a esa exportación, importación Mendeley y coevaluación/ensayo humanos (I35). No bloquean el cierre técnico local. Registro completo: `docs/mejora/CIERRE_2026-11-17.md`. Las entradas siguientes son historia de etapas anteriores.
+
+**2026-11-17 · ejecución I01–I05.** Registrados 48 hashes de referencia; añadido resumen reproducible de sensibilidad y corrección del artículo (52 configuraciones por modo; 20 fallidas S1); diccionario de métricas y tabla de parámetros disponibles. Compilación correcta, 8.321 palabras; datos originales intactos. Próximo paso I06, horizonte configurable. I06–I35 pendientes; no se declara completo el plan.
+
+**2026-11-17 · Codex — plan de mejora solicitado.** Preparado `docs/PLAN_MEJORA_ITERATIVO_2026-11-17.md`: I00 (lectura y conciliación de base) verificada, I01–I35 pendientes, con cambios pequeños, dependencias, comprobación y corrección antes de avanzar. Se conserva explícitamente enfoque RTOS/VxWorks/Pathfinder, tesis y RQ1–RQ3. Revisados CSV experimentales/bibliográficos, tres XLSX, cuatro trazas y dependencias de implementación. Matrices contienen siete de diez DOI activos; exportación Scopus inicial coincide con cinco. Horizonte y extractor están fijados en 2 s; registro estructurado tiene límite de 2048 eventos: atenderlos antes de ampliar pruebas. Próximo paso I01, referencia de versión; después correcciones y verificaciones según plan. Este turno solo prepara el plan, sin editar artículo ni experimentos. Acceso institucional y coevaluación humana son dependencias identificadas, no bloquean el trabajo local.
+
+**2026-11-17 · Codex — auditoría de jurado.** Artículo revisado íntegramente, PDF inspeccionado y paquete reproducido en copia temporal. Dictamen: defendible para el curso con correcciones; pendiente corregir en el manuscrito la equiparación de 61 corridas con 61 configuraciones únicas (son 52 por modo), justificar horizonte y reforzar comparación bibliográfica. Las cinco tablas CSV y siete archivos de figuras/tablas se regeneraron idénticos. Compilación correcta, 12 páginas totales y 9 de texto sin carátula/flotantes/bibliografía. Informe en `docs/AUDITORIA_JURADO_2026-11-17.md`. Próximo hito: resolver observaciones y coevaluación humana. No se modificaron el artículo ni los experimentos. Las entradas fechadas anteriores conservan historia; para estado vigente prevalece esta actualización.
+
+**2026-11-16 · Codex.** Informe ampliado listo para revisión interna, con 12 páginas totales y 8.292 palabras por texcount. Simulación, visualización, bibliografía, slides y paquetes verificados. Joseph y Pandya constan como autores en Oxford Academic. El siguiente hito es la coevaluación y el ensayo del grupo. Quedan pendientes la revisión humana y, si se solicita para la entrega, una exportación institucional unificada de Scopus para el corpus revisado.
 
 **Actualización 2026-11-15 (OpenCode, DeepSeek V4.1 Flash):**
 
@@ -770,6 +612,24 @@ sim/
 
 ### 8.2. Checklists
 
+- [x] I01–I05 ejecutadas: referencia, resumen único, corrección del texto, métricas y parámetros.
+
+- [x] Plan detallado de mejora conservando enfoque (2026-11-17): I00 verificada.
+- [x] I01–I14: datos y robustez verificados.
+- [x] I15–I19: matriz, procedencia y RIS alineados; I21 cerrada con mapa histórico fuera de inferencias.
+- [ ] I20: exportación institucional actual y verificación de cuartiles; importación real Mendeley pendiente.
+- [x] I22–I30: mejoras por sección verificadas.
+- [x] I31–I34: PDF, slides, narración y paquete verificados técnicamente.
+- [ ] I35: coevaluación y ensayo reales por el equipo.
+
+- [x] Línea base reproducida y contrastada con la implementación de revisión.
+- [x] Instrumentación por trabajo, ruta de escritura, prueba de empate y sensibilidad.
+- [x] Corpus arbitrado de diez textos y ZIP por año de edición.
+- [x] Artículo y slides compilados. Guion, banco de preguntas y rúbrica disponibles.
+- [x] Paquete probado desde una extracción limpia.
+- [ ] Coevaluación y ensayo por integrantes.
+- [ ] Entrega del curso.
+
 > **Nota 2026-11-02:** las fases 3 y 4 se reactivan. La simulación se implementó en `entornoRTOS/` (S0–S3); la redacción del artículo es la fase activa. La Fase 6 (film) está completada y pasa a difusión.
 
 #### Fase 0 — Reset y plantilla (completada)
@@ -805,7 +665,7 @@ sim/
 - [x] S0–S3 verificados (`make test` PASS; S0 0, S1 3, S2 0, S3 0).
 - [x] Trazas y visualizador de eventos.
 - [x] S4: barrido de `med_3` (11 valores) con cálculo analítico y verificación de 79/80 ms (2026-11-09).
-- [ ] S5 (sensibilidad a la sección crítica y a los períodos supuestos) — trabajo futuro.
+- [x] Sensibilidad a sección crítica, períodos y fase implementada el 2026-11-16; reproducción comprobada el 2026-11-17. Conteo corregido: 52 configuraciones por modo, 20 fallidas en S1.
 
 #### Fase 4 — Redacción (borrador completo)
 - [x] Estructura, tesis y RQ definidas.
@@ -813,14 +673,16 @@ sim/
 - [x] Desarrollo (por qué / cómo / solución) y validación.
 - [x] Discusión y Conclusiones.
 - [x] Resumen y keywords.
-- [x] Verificación de 5–10 páginas (texcount: 6.700 palabras; 10 páginas; 2026-11-15).
+- [x] Extensión vigente comprobada (2026-11-17): 8.690 palabras, 13 páginas totales; compilación de solo texto: 10 páginas, incluidos resumen y apéndices.
 - [x] Cifras del artículo trazadas a `entornoRTOS/` (barrido, analítico, trazas, mutaciones, cobertura).
 - [x] Discusión por hipótesis H1–H3 con comparación bibliográfica.
 - [x] DOI visibles en `main.bbl` (14).
 - [x] Sistematización en `Matriz_Fuentes_15.xlsx`, hoja `09_Sistematizacion` (15 fuentes, 17 columnas).
 - [x] Título, resumen (219 palabras, 0 citas) y 6 keywords alineados con la recomendación docente.
 - [ ] Revisión del texto por dos integrantes con la rúbrica de coevaluación.
-- [ ] Verificar la autoría completa de Joseph & Pandya (1986) en la fuente primaria.
+- [x] Autoría Joseph y Pandya confirmada en Oxford Academic (2026-11-16; reconfirmada 2026-11-17).
+- [x] Auditoría de jurado y reproducción del paquete (2026-11-17): informe en `docs/AUDITORIA_JURADO_2026-11-17.md`.
+- [ ] Resolver hallazgos H1–H8 del informe; prioridad al recuento de sensibilidad, horizonte y contribución.
 
 #### Fase 5 — Presentación (adaptada: exposición con el film)
 - [x] Slides en PDF (`slides/presentacion.pdf`, 13 páginas).
@@ -846,6 +708,14 @@ sim/
 
 | Fecha | Agente | Archivos afectados | Cambio | Verificación |
 | :--- | :--- | :--- | :--- | :--- |
+| **2026-11-24** | Carlos / Antigravity | `main.tex`, `main.pdf`, `docs/caratula_lasalle.tex`, `docs/rtos/literatura.tex`, `AGENTS.md` | Ejecutado plan de 7 iteraciones: carátula respaldada y retirada de `main.tex`, nuevo título IEEE con dos puntos, nuevo Resumen según indicaciones docentes en voz grupal, eliminación de los 19 `\subsection` (párrafo entra de frente), conversión de pasivas robóticas a 1.ª persona plural y vocabulario común, y ajuste de flotantes antes de Referencias. | `./build.sh` PASS (11 páginas totales, 7.983 palabras de texto, 0 errores, 0 citas/referencias indefinidas, 0 overfull); `grep titlepage`=0, `grep subsection`=0; inspección visual de las 11 páginas de `main.pdf` OK. |
+| **2026-11-22** | Carlos / Antigravity | `main.tex`, `docs/rtos/literatura.tex`, `main.pdf`, `AGENTS.md` | Humanización integral del texto y reemplazo de giros rebuscados, legales y de «voz de máquina» (§3.1–§3.8 y glosario §4) manteniendo tecnicismos legítimos de SO e Ingeniería de Software. | `./build.sh` PASS (13 páginas, 8.446 palabras de texto, 0 errores, 0 overfull, citas y referencias completas). |
+| **2026-11-22** | Antigravity | `main.tex`, `main.pdf`, `AGENTS.md` | Reemplazo de todas las ocurrencias de la palabra «corpus» por «conjunto de artículos» en `main.tex` a solicitud del usuario. | `grep -in "corpus" main.tex` = 0; `./build.sh` PASS (13 páginas, 8.690 palabras, 0 errores). |
+| **2026-11-17** | Codex | main.tex/pdf, slides, entornoRTOS/src/include/tests/resultados y documentación; matriz CSV/XLSX/RIS, docs/rtos, docs/mejora, plan, rúbrica, narración y contratos | Cerradas mejoras locales I06–I19 e I22–I34; I21 alternativa histórica. Conservados enfoque, RQ y datos base. | Pruebas completas y ZIP limpio PASS; 9 CSV y 8 derivados reproducidos; texto de ambos PDF idéntico; 10 páginas solo texto; 10 DOI alineados. I20 institucional e I35 humana pendientes. |
+| **2026-11-17** | Codex | main.tex/main.pdf, docs/mejora/, plan, entornoRTOS/tests/resumen_sensibilidad.py, resultados/resumen_sensibilidad.csv, Makefile y README del entorno, contratos | Ejecutadas I01–I05 conservando enfoque y datos originales. | 48 hashes; conteo y control negativo PASS; CSV intactos; compilación sin indefinidas ni overfull, 8.321 palabras. |
+| **2026-11-17** | Codex | `docs/PLAN_MEJORA_ITERATIVO_2026-11-17.md`, `AGENTS.md` | Plan de mejora conservando enfoque, tesis y RQ: I00 verificada y 35 iteraciones pendientes con entradas, salidas y controles; añade dependencias reales de corpus, horizonte y capacidad de trazas. | Procesados CSV, tres matrices XLSX y cuatro trazas; 52 configuraciones únicas por modo confirmadas; coincidencias DOI 7/10 matrices y 5/10 exportación inicial; IDs I00–I35 completos y sin duplicados. Sin cambios en artículo ni experimentos. |
+| **2026-11-17** | Codex | `docs/AUDITORIA_JURADO_2026-11-17.md`, `AGENTS.md` | Auditoría científica, editorial y de reproducibilidad solicitada; error de conteo detectado (61 corridas, 52 configuraciones únicas por modo); artículo y experimentos sin modificar. | ZIP extraído con unzip en /tmp; make clean evidence PASS; cinco CSV y siete archivos gráficos idénticos; PDF recompilado con texto idéntico; 9 páginas sin carátula/flotantes/bibliografía; 22 claves resueltas. |
+| **2026-11-16** | Codex | main.tex, main.pdf, references.bib, entornoRTOS/, docs/rtos/, docs/REVISION_RUBRICA.md, docs/reproduccion_rtos.zip, fuentes/, slides/, simulacion3D/NARRACION.md, contratos AGENTS.md | Reescritura y ampliación del informe, rediseño acotado del experimento, corpus 2022–2025 y alineación de exposición. | GCC y Clang: pruebas y trazas correctas; UBSan y diez mutaciones verificados; 60 trabajos base, 28 corridas de carga y 122 de sensibilidad; PDF de 12 páginas; ZIP de diez PDF. |
 | **2026-11-15** | OpenCode (DeepSeek V4.1 Flash) | `main.tex`, `references.bib`, `main.pdf`, `AGENTS.md`, `Matriz_Fuentes_15.xlsx`, `slides/presentacion.tex`, `slides/presentacion.pdf`, `docs/REVISION_RUBRICA.md` | Ejecuta I1–I16 del plan docente: título con patrón “Sistemas de tiempo real (RTOS): análisis técnico de…”, resumen de 219 palabras sin citas, 6 keywords específicas, estrategia de revisión, tabla del corpus, discusión por hipótesis H1–H3, DOI visibles, hoja `09_Sistematizacion`, diapositivas y checklist de coevaluación. | `./build.sh` OK: 10 páginas; 6.700 palabras; 0 overfull; 0 indefinidas; 14 DOI en `main.bbl`; Excel: 15 fuentes, 17 columnas, 0 campos clave vacíos; slides: 13 páginas, 0 errores. |
 | **2026-11-09** | OpenCode (Claude Haiku 5.5) | `main.tex`, `references.bib`, `AGENTS.md`, `main.pdf`; `entornoRTOS/tests/barrido_med3.sh`, `entornoRTOS/tests/analisis_bloqueo.py`, `entornoRTOS/resultados/barrido_med3.csv`, `entornoRTOS/resultados/analitico_med3.csv`, `entornoRTOS/resultados/README.md`, `entornoRTOS/AGENTS.md` | Redacción completa del artículo según el plan aprobado (IMRyD). Se añade el cálculo analítico del bloqueo de `bc_dist` (recurrencia de tiempo de respuesta), el barrido versionado (11 valores) y la predicción del umbral 79–80 ms, verificada en copia temporal. Se corrigen atribuciones a Reeves, UNWIND, censura del bloqueo y fin de sección crítica; se incorporan Durkin, Prause, Brau y Joseph & Pandya. Se verifican por DOI Liu, Sha y Prause. | `./build.sh` OK: 8 páginas; 0 *overfull*; 0 referencias indefinidas; texcount 4.949 palabras de texto; `make test` PASS; `validate_traces.py` PASS; barrido de 9 puntos previos idéntico; 79 ms: 0 reinicios; 80 ms: 3 reinicios; `config.h` sin cambios. |
 | **2026-11-07** | OpenCode (DeepSeek V4.1 Flash) | `fuentes/analisis_bibliografico/Matriz_Fuentes_15.xlsx`, `AGENTS.md` | Crea la matriz de 15 fuentes (10 RTOS + 4 Pathfinder + 1 nota interna) con 10 hojas y extracción de resumen, marco teórico, método, resultados, discusión y conclusiones. | Validación 45/45 PASS: 15 fuentes, 10 RTOS, 5 Pathfinder, 16 filas de archivo (15 reales + 1 ausente), 10 hojas; `zipfile.testzip()` y `load_workbook()` OK. |
@@ -873,14 +743,26 @@ sim/
 
 ### 8.4. Inventario de archivos
 
+**Cierre vigente 17/11/2026:** `docs/mejora/CIERRE_2026-11-17.md`, `EVIDENCIA_DOCUMENTAL.md`, `REPRODUCCION.md`, `entorno_verificado.json`, `extension_texto.txt`, `manifest_paquete.json`; scripts de conciliación, matriz, empaquetado y verificación; registros `verificacion_*.log` y `compilacion_*.log`. Nuevos `Matriz_revision_10_RTOS.csv/.xlsx`, su archivo auxiliar de inspección `.xlsx.inspect.ndjson` y `Mendeley_revision_10_RTOS.ris` en análisis bibliográfico. Nuevos `entornoRTOS/tests/robustez.py`, tres `resultados/robustez_*.csv`, `docs/rtos/frontera.tex` y `literatura.tex`. Actualizados C/configuración/extractor/generador/Makefile y README del entorno, artículo y PDF, slides y PDF, narración, plan, rúbrica, README del corpus y tres contratos AGENTS. `docs/reproduccion_rtos.zip`: 66 entradas, 65 hashes, probado. Los PDF fuente permanecen en raíz de fuentes y el ZIP de diez artículos conserva su contenido original. No se modificó el MP4 ni se recuperó el DOCX ausente.
+
+**Ejecución 17/11:** nuevos `docs/mejora/base_2026-11-17.json`, `docs/mejora/METRICAS_Y_PARAMETROS.md`, `entornoRTOS/tests/resumen_sensibilidad.py`, `entornoRTOS/resultados/resumen_sensibilidad.csv`; actualizados main.tex/main.pdf, Makefile del entorno, README del entorno/resultados, plan y contratos.
+
+**Adición del plan (2026-11-17):** `docs/PLAN_MEJORA_ITERATIVO_2026-11-17.md`, plan operativo de mejora, 35 iteraciones de implementación pendientes y una revisión inicial completada; incluye mapa del artículo, datos revisados, comprobaciones y criterios de aceptación.
+
+**Adición 2026-11-17:** `docs/AUDITORIA_JURADO_2026-11-17.md`, auditoría completa por sección, hallazgos H1–H8, comprobaciones y preguntas de defensa. Los archivos temporales de reproducción están fuera del repositorio. El estado vigente de main.tex/main.pdf es 12 páginas y 8.292 palabras; references.bib contiene 22 entradas. Las filas fechadas anteriores se conservan como inventario histórico.
+
+Edición vigente: main.tex/main.pdf (informe de revisión, 12 páginas), references.bib (22 entradas), docs/rtos/ (tablas y figuras), docs/reproduccion_rtos.zip (fuente, pruebas, datos y LaTeX), docs/REVISION_RUBRICA.md (revisión, guion y ensayo), fuentes/analisis_bibliografico/{corpus_revision.csv,RTOS_10_articulos_2022-2025.zip}, tres PDF de acceso abierto en fuentes/ y README_corpus_RTOS.md actualizado, slides/presentacion.{tex,pdf}, entornoRTOS/ (código y evidencia detallados en su contrato local), y simulacion3D/NARRACION.md (guion actualizado). El inventario histórico siguiente conserva el estado de incorporaciones anteriores.
+
 > **Nota 2026-11-05:** `entornoRTOS/` y `simulacion3D/` se conservan en disco pero están **excluidos de Git/GitHub** por tamaño. Las filas de esos directorios describen archivos locales, no versionados.
 
 | Ruta | Tipo | Propósito | Estado | Última modificación |
 | :--- | :--- | :--- | :--- | :--- |
-| `AGENTS.md` | Documento maestro | Reglas, definición, estado y mapa de fuentes | Activo; incluye §4.6 y fuentes secundarias candidatas | 2026-11-07 · OpenCode |
+| `AGENTS.md` | Documento maestro | Reglas, definición, estado y mapa de fuentes | Activo; incluye §4.6 y fuentes secundarias candidatas | 2026-11-24 · Carlos / Antigravity |
+| `docs/caratula_lasalle.tex` | LaTeX | Respaldo de carátula institucional La Salle | Retirada de `main.tex`; conservada como respaldo | 2026-11-24 · Carlos / Antigravity |
 | `docs/HISTORIAL.md` | Archivo | Bitácora anterior | Activo | 2026-11-02 · OpenCode |
-| `main.tex` | LaTeX | Carátula + artículo | Artículo completo (10 páginas, 6.700 palabras) | 2026-11-15 · OpenCode |
-| `main.pdf` | PDF generado | Compilación del artículo | 10 páginas; 6.700 palabras | 2026-11-15 · OpenCode |
+| `main.tex` | LaTeX | Artículo IEEE directo (sin carátula ni subtítulos) | Artículo completo (11 páginas, 7.983 palabras) | 2026-11-24 · Carlos / Antigravity |
+| `main.pdf` | PDF generado | Compilación del artículo | 11 páginas; 7.983 palabras | 2026-11-24 · Carlos / Antigravity |
+| `docs/rtos/literatura.tex` | LaTeX | Tabla I de artículos recientes 2022–2025 | Vocabulario simplificado; 10 entradas | 2026-11-24 · Carlos / Antigravity |
 | `references.bib` | BibTeX | Citas | 20 entradas; 14 DOI visibles | 2026-11-15 · OpenCode |
 | `IEEEtran.cls` / `.bst` | Clase/estilo | Formato IEEE | Estable | 2026-10-11 |
 | `build.sh` / `Makefile` | Scripts | Compilación y conteo | Estable | 2026-10-30 |

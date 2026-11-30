@@ -1,4 +1,19 @@
+# Estado vigente al 17/11/2026
+
+Usar `Matriz_revision_10_RTOS.xlsx` (hojas Corpus vigente, Antecedentes y Lectura), su CSV y `Mendeley_revision_10_RTOS.ris`. Los diez DOI coinciden con `corpus_revision.csv`, los PDF de la raíz de fuentes, `references.bib` y el ZIP de diez artículos. El país indica afiliación, no nacionalidad ni localización de todos los datos. Cada ficha incluye método, datos, resultado utilizado, límite y ancla.
+
+Scopus abrió en modo Preview en el navegador disponible, sin sesión institucional ni exportación habilitada (17/11/2026). La coincidencia del CSV original con la selección vigente es **5/10**, no 8/10; el 8/10 corresponde al corpus original. Los cuartiles de las matrices anteriores son históricos y carecen aquí de verificación completa por año/categoría. No se afirma que los diez actuales tengan Q1/Q2 comprobado.
+
+El RIS está preparado y validado por DOI; no se importó en una cuenta Mendeley. El mapa y la densidad VOSviewer existentes corresponden a la búsqueda histórica y no se usan como resultados del corpus vigente. Queda pendiente regenerarlos desde una exportación institucional coherente, conservando consulta, fecha, umbral y tesauro. No se fabricó un CSV Scopus ni un mapa nuevo con metadatos incompletos.
+
+---
+
+## Registro histórico (las expresiones «final» siguientes se refieren al corpus original)
+
 # Corpus de investigación: RTOS y fallos de planificación
+
+> **Edición de revisión (2026-11-16):** usar corpus_revision.csv y RTOS_10_articulos_2022-2025.zip. El manifiesto usa el año de edición bibliográfica. Los tres textos incorporados corresponden a Lee et al. (asignación de prioridades), Silva et al. (mutex con herencia) y Prause et al. (revisión arbitrada de incidentes espaciales). Se conserva abajo la documentación del conjunto original y su exportación Scopus. El mapa bibliométrico original no describe el corpus de revisión.
+
 
 Este paquete reúne diez artículos de revista publicados entre 2020 y 2025 para el tema de sistemas operativos de tiempo real y el análisis de fallos temporales como el caso de Mars Pathfinder. Los PDFs de los artículos están en la raíz de `fuentes/`; los archivos de análisis están aquí.
 

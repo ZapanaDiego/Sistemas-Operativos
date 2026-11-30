@@ -1,0 +1,11 @@
+archivo,anio_edicion,doi,uso
+2022_Akesson_Industry_Practice.pdf,2022,10.1007/s11241-021-09376-1,Encuesta sobre práctica industrial
+2022_Guasque_Dynamic_Priority_Contention.pdf,2022,10.1007/s11227-022-04446-y,Planificabilidad con contención
+2022_Lee_Optimal_Priority_Assignment.pdf,2022,10.1007/s10664-022-10170-1,Asignación de prioridades y margen al plazo
+S1383762121002496-Multi-processor-scheduling-of-elastic-applications-in-compositional-real-time-systems.pdf,2022,10.1016/j.sysarc.2021.102358,Reservas y tareas elásticas
+S1383762123000279-Enabling-memory-access-isolation-in-real-time-cloud-systems-using-Intel-s-detection-regulation-capabilities.pdf,2023,10.1016/j.sysarc.2023.102848,Interferencia e aislamiento de memoria
+2024_He_Resource_Reclamation.pdf,2024,10.1007/s11241-024-09421-9,Recuperación de recursos con plazos de tiempo real
+2024_Manjunath_RTOS_Static_Analysis_Verification.pdf,2024,10.1016/j.sysarc.2024.103220,Verificación de código de RTOS
+2024_Prause_Fatal_Software_Failures.pdf,2024,10.3390/encyclopedia4020061,Revisión arbitrada del contexto de fallos de software espacial
+2024_Silva_ChamelIoT.pdf,2024,10.1007/s11241-023-09412-2,Implementación de exclusión mutua y herencia
+2025_Timerlat_Linux_Scheduling_Latency.pdf,2025,10.1109/TC.2025.3566908,Trazas y descomposición de latencia
